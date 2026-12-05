@@ -1,0 +1,2398 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Admin Dashboard Template</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <!-- Google Identity Services — used for "Sign in with Google" once the buyer sets their own OAuth Client ID (see AUTH_CONFIG in the script below). -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), a { min-height: 2rem; }
+      :root, [data-theme="light"] {
+        color-scheme: light;
+        --bg: #f2f4f2;
+        --surface: #ffffff;
+        --surface-2: #e9edea;
+        --surface-3: #dde4de;
+        --border: #dbe2dc;
+        --border-strong: #bfccc2;
+        --text: #131a16;
+        --text-2: #4c5a51;
+        --text-3: #7d8b81;
+        --primary: #e8490f;
+        --primary-hover: #c93d0c;
+        --primary-soft: #fdeee5;
+        --primary-text: #ffffff;
+        --amber: #b45309;
+        --amber-soft: #fdf3e3;
+        --red: #b91c1c;
+        --red-soft: #fdecec;
+        --blue: #1d4ed8;
+        --blue-soft: #e8effd;
+        --chart-grid: #e0e7e1;
+        --shadow: 0 1px 2px rgba(19, 26, 22, .05), 0 4px 16px rgba(19, 26, 22, .05);
+        --shadow-lg: 0 12px 40px rgba(19, 26, 22, .18);
+        --sidebar-bg: #101613;
+        --sidebar-text: #c7d2c9;
+        --sidebar-muted: #718276;
+        --sidebar-hover: #1b241e;
+        --sidebar-active: #e8490f;
+        --sidebar-border: #232f27;
+        --hero-bg: #101613;
+        --hero-text: #eef4ee;
+        --hero-muted: #93a89a;
+        --th-bg: #131a16;
+        --th-text: #c7d2c9;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0b0f0c;
+        --surface: #131915;
+        --surface-2: #1a221c;
+        --surface-3: #242f27;
+        --border: #232d26;
+        --border-strong: #33413a;
+        --text: #e9f0ea;
+        --text-2: #a5b5a9;
+        --text-3: #6e7f73;
+        --primary: #ff6a33;
+        --primary-hover: #ff8252;
+        --primary-soft: #33190c;
+        --primary-text: #200f06;
+        --amber: #fbbf24;
+        --amber-soft: #3a2c10;
+        --red: #f87171;
+        --red-soft: #3d1a1a;
+        --blue: #93c5fd;
+        --blue-soft: #1c2c4d;
+        --chart-grid: #202b23;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,.5);
+        --sidebar-bg: #0e130f;
+        --sidebar-text: #c7d2c9;
+        --sidebar-muted: #718276;
+        --sidebar-hover: #182019;
+        --sidebar-active: #e8490f;
+        --sidebar-border: #232d26;
+        --hero-bg: #131a15;
+        --hero-text: #eef4ee;
+        --hero-muted: #93a89a;
+        --th-bg: #1a221c;
+        --th-text: #a5b5a9;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: inherit; }
+      a { color: var(--primary); }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+      /* ---------- Layout ---------- */
+      .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+      .main { min-width: 0; display: flex; flex-direction: column; }
+      .content { padding: 28px 32px 56px; max-width: 1240px; width: 100%; margin: 0 auto; }
+
+      /* ---------- Sidebar ---------- */
+      .sidebar {
+        background: var(--sidebar-bg);
+        color: var(--sidebar-text);
+        display: flex; flex-direction: column;
+        position: sticky; top: 16px; height: calc(100vh - 32px); height: calc(100dvh - 32px);
+        z-index: 60; margin: 16px 0 16px 16px;
+        border: 1px solid var(--sidebar-border); border-radius: 20px;
+        box-shadow: var(--shadow); overflow: hidden;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; padding: 20px 20px 16px; }
+      .brand-mark {
+        width: 36px; height: 36px; border-radius: 9px; flex: none;
+        background: var(--primary); display: grid; place-items: center;
+      }
+      .brand-mark svg { width: 20px; height: 20px; }
+      .brand-name { font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 17.5px; color: #fff; letter-spacing: -.01em; line-height: 1.15; }
+      .brand-sub { font-size: 11px; color: var(--sidebar-muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+      .nav { flex: 1; overflow-y: auto; padding: 6px 12px 16px; }
+      .nav-group-label {
+        font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+        color: var(--sidebar-muted); padding: 18px 10px 7px;
+      }
+      .nav-item {
+        display: flex; align-items: center; gap: 11px; width: 100%;
+        padding: 9px 10px; margin: 1px 0; border: 0; border-radius: 8px;
+        background: transparent; color: var(--sidebar-text); text-decoration: none;
+        font-size: 14px; font-weight: 600; text-align: left; min-height: 40px;
+      }
+      .nav-item svg { width: 19px; height: 19px; flex: none; opacity: .85; }
+      .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+      .nav-item.active { background: var(--sidebar-active); color: #fff; }
+      .nav-item.active svg { opacity: 1; }
+      .nav-badge {
+        margin-left: auto; font-size: 11px; font-weight: 700; line-height: 1;
+        background: #f59e0b; color: #231303; border-radius: 99px; padding: 3px 7px;
+      }
+      .nav-item.active .nav-badge { background: rgba(255,255,255,.25); color: #fff; }
+      .side-user {
+        margin: 12px; padding: 12px; border-radius: 10px;
+        background: var(--sidebar-hover); display: flex; align-items: center; gap: 11px;
+      }
+      .avatar {
+        width: 38px; height: 38px; border-radius: 50%; flex: none;
+        display: grid; place-items: center; font-weight: 700; font-size: 13px; color: #fff;
+      }
+      .side-user .who { min-width: 0; }
+      .side-user .who b { display: block; color: #fff; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .side-user .who span { font-size: 12px; color: var(--sidebar-muted); }
+      .backdrop { display: none; }
+
+      /* ---------- Topbar ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 50;
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 32px 10px; background: var(--bg);
+      }
+      .icon-btn {
+        width: 40px; height: 40px; flex: none; border-radius: 9px;
+        border: 1px solid var(--border); background: var(--surface);
+        display: grid; place-items: center; color: var(--text-2); position: relative;
+      }
+      .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+      .icon-btn svg { width: 19px; height: 19px; }
+      .menu-btn { display: none; }
+      .search-wrap { position: relative; flex: 0 1 380px; }
+      .search-wrap svg {
+        position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+        width: 17px; height: 17px; color: var(--text-3); pointer-events: none;
+      }
+      .search-input {
+        width: 100%; height: 40px; border-radius: 9px; padding: 0 12px 0 36px;
+        border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      }
+      .search-input::placeholder { color: var(--text-3); }
+      .search-input:focus { background: var(--surface); border-color: var(--primary); outline: none; }
+      .search-kbd {
+        position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+        font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 600;
+        color: var(--text-3); background: var(--surface); border: 1px solid var(--border);
+        border-bottom-width: 2px; border-radius: 6px; padding: 2px 6px; pointer-events: none;
+      }
+      .top-search .search-input { cursor: pointer; padding-right: 52px; }
+      .topbar-spacer { flex: 1; }
+      .lang-switch {
+        display: flex; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; flex: none;
+      }
+      .lang-switch button {
+        border: 0; background: var(--surface); color: var(--text-2);
+        font-weight: 700; font-size: 13px; padding: 0 13px; height: 40px;
+      }
+      .lang-switch button.active { background: var(--primary); color: var(--primary-text); }
+      .bell-dot {
+        position: absolute; top: 8px; right: 9px; width: 8px; height: 8px;
+        border-radius: 50%; background: #ef4444; border: 2px solid var(--surface);
+      }
+      .notif-panel {
+        position: absolute; top: calc(100% + 10px); right: 0; width: min(340px, calc(100vw - 32px));
+        background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+        box-shadow: var(--shadow-lg); padding: 8px; z-index: 80;
+      }
+      .notif-panel h4 { margin: 8px 10px 6px; font-size: 13px; }
+      .notif-item { display: flex; gap: 10px; padding: 9px 10px; border-radius: 8px; }
+      .notif-item:hover { background: var(--surface-2); }
+      .notif-item p { margin: 0; font-size: 13px; }
+      .notif-item time { font-size: 11.5px; color: var(--text-3); }
+      .notif-ic { width: 32px; height: 32px; border-radius: 8px; flex: none; display: grid; place-items: center; }
+      .notif-ic svg { width: 16px; height: 16px; }
+      .top-avatar { width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; background: none; flex: none; }
+      .top-avatar .avatar { width: 40px; height: 40px; }
+
+      /* ---------- Page head ---------- */
+      .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 22px; }
+      .page-head h1 { font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif; font-size: 31px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+      .page-head .sub { color: var(--text-2); margin: 3px 0 0; font-size: 14px; }
+      .page-head .actions { margin-left: auto; display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+      .demo-chip {
+        font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+        background: var(--amber-soft); color: var(--amber); border-radius: 99px; padding: 4px 10px;
+        white-space: nowrap; flex: none;
+      }
+      .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border-radius: 9px; border: 1px solid var(--border-strong);
+        background: var(--surface); color: var(--text); text-decoration: none;
+        font-weight: 600; font-size: 13.5px; padding: 0 15px; height: 40px;
+      }
+      .btn:hover { background: var(--surface-2); }
+      .btn svg { width: 16px; height: 16px; }
+      .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+      .btn-primary:hover { background: var(--primary-hover); }
+      .seg { display: flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; }
+      .seg button {
+        border: 0; background: transparent; color: var(--text-2); border-radius: 7px;
+        font-weight: 600; font-size: 13px; padding: 0 13px; height: 34px;
+      }
+      .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+      /* ---------- Cards & grids ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; box-shadow: var(--shadow);
+      }
+      .card-pad { padding: 20px 22px; }
+      .card-head { display: flex; align-items: flex-start; gap: 10px; padding: 18px 22px 4px; flex-wrap: wrap; }
+      .card-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+      .card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-2); }
+      .card-head .right { margin-left: auto; }
+      .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+      .kpi { padding: 18px 20px; }
+      .kpi-top { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+      .kpi-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+      .kpi-ic svg { width: 18px; height: 18px; }
+      .kpi-label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+      .kpi-value { font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+      .kpi-delta { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 8px; margin-top: 7px; }
+      .kpi-delta.up { background: var(--primary-soft); color: var(--primary); }
+      .kpi-delta.down { background: var(--red-soft); color: var(--red); }
+      .kpi-delta span { color: var(--text-3); font-weight: 500; }
+      .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; margin-bottom: 16px; }
+      .grid-2b { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+      .chart-wrap { padding: 8px 10px 12px; }
+      .chart-wrap svg { width: 100%; height: auto; display: block; }
+      .legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 4px 22px 14px; font-size: 12.5px; color: var(--text-2); }
+      .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+      /* donut */
+      .donut-flex { display: flex; align-items: center; gap: 20px; padding: 16px 22px 20px; }
+      .donut-legend { flex: 1; min-width: 0; }
+      .donut-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+      .donut-row i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+      .donut-row b { margin-left: auto; font-weight: 700; }
+
+      /* activity */
+      .activity { padding: 8px 22px 16px; }
+      .activity-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .activity-item:last-child { border-bottom: 0; }
+      .activity-item p { margin: 0; font-size: 13.5px; }
+      .activity-item time { font-size: 12px; color: var(--text-3); }
+
+      /* progress rows */
+      .src-row { padding: 10px 22px; border-bottom: 1px solid var(--border); }
+      .src-row:last-child { border-bottom: 0; }
+      .src-top { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 6px; }
+      .src-top b { font-weight: 700; }
+      .src-top span { color: var(--text-2); }
+      .bar { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 99px; background: var(--primary); }
+
+      /* ---------- Tables ---------- */
+      .table-card { overflow: hidden; }
+      .table-toolbar {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        padding: 16px 20px; border-bottom: 1px solid var(--border);
+      }
+      .table-toolbar .search-wrap { flex: 0 1 300px; }
+      .select {
+        height: 40px; border-radius: 9px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); padding: 0 10px; font-weight: 600; font-size: 13.5px;
+      }
+      .table-scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+      thead th {
+        text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+        color: var(--th-text); padding: 11px 16px; border-bottom: 1px solid var(--border);
+        background: var(--th-bg); white-space: nowrap; font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      tbody tr:last-child td { border-bottom: 0; }
+      tbody tr:hover { background: var(--surface-2); }
+      .cell-person { display: flex; align-items: center; gap: 11px; min-width: 170px; }
+      .cell-person .avatar { width: 34px; height: 34px; font-size: 12px; }
+      .cell-person b { display: block; font-size: 13.5px; }
+      .cell-person span { font-size: 12px; color: var(--text-3); }
+      .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+      .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+      .badge-green { background: var(--primary-soft); color: var(--primary); }
+      .badge-amber { background: var(--amber-soft); color: var(--amber); }
+      .badge-red { background: var(--red-soft); color: var(--red); }
+      .badge-blue { background: var(--blue-soft); color: var(--blue); }
+      .badge-gray { background: var(--surface-3); color: var(--text-2); }
+      .table-foot {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+        padding: 13px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-2);
+      }
+      .pager { display: flex; gap: 6px; }
+      .pager button {
+        min-width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px; padding: 0 10px;
+      }
+      .pager button.active { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+      .pager button:disabled { opacity: .45; cursor: default; }
+      .empty-row td { text-align: center; color: var(--text-3); padding: 34px 16px; }
+
+      /* filter chips */
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+      .chip {
+        border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2);
+        border-radius: 99px; font-weight: 600; font-size: 13px; padding: 0 14px; height: 36px;
+      }
+      .chip.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+      /* ---------- Kanban ---------- */
+      .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+      .kb-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+      .kb-head { display: flex; align-items: center; gap: 8px; margin: 2px 2px 12px; }
+      .kb-dot { width: 9px; height: 9px; border-radius: 50%; }
+      .kb-head h3 { margin: 0; font-size: 14px; font-weight: 700; }
+      .kb-count { font-size: 12px; font-weight: 700; color: var(--text-3); background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 1px 8px; }
+      .kb-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+      .kb-card h4 { margin: 0 0 5px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+      .kb-card p { margin: 0 0 10px; font-size: 12.5px; color: var(--text-2); }
+      .kb-meta { display: flex; align-items: center; gap: 8px; }
+      .kb-meta .avatar { width: 24px; height: 24px; font-size: 9.5px; }
+      .kb-meta time { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+      .prio { font-size: 11px; font-weight: 700; border-radius: 5px; padding: 2px 7px; }
+      .prio-high { background: var(--red-soft); color: var(--red); }
+      .prio-med { background: var(--amber-soft); color: var(--amber); }
+      .prio-low { background: var(--blue-soft); color: var(--blue); }
+      .kb-progress { margin-top: 10px; }
+      .kb-progress .bar { height: 6px; }
+      .kb-progress span { font-size: 11px; color: var(--text-3); }
+      .kb-add { display: flex; gap: 8px; margin-top: 4px; }
+      .kb-add input {
+        flex: 1; min-width: 0; height: 38px; border-radius: 8px; padding: 0 11px;
+        border: 1px dashed var(--border-strong); background: var(--surface); color: var(--text);
+      }
+      .kb-add button {
+        height: 38px; border-radius: 8px; border: 0; padding: 0 13px;
+        background: var(--primary); color: var(--primary-text); font-weight: 700; font-size: 13px; flex: none;
+      }
+
+      /* ---------- Settings ---------- */
+      .settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+      .field { margin-bottom: 15px; }
+      .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+      .field input, .field select {
+        width: 100%; height: 42px; border-radius: 9px; padding: 0 12px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      }
+      .field input:focus, .field select:focus { border-color: var(--primary); outline: none; }
+      .field .hint { font-size: 12px; color: var(--text-3); margin-top: 5px; }
+      .set-row { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+      .set-row:last-child { border-bottom: 0; }
+      .set-row .txt { flex: 1; min-width: 0; }
+      .set-row .txt b { display: block; font-size: 14px; }
+      .set-row .txt span { font-size: 12.5px; color: var(--text-2); }
+      .switch {
+        width: 46px; height: 26px; border-radius: 99px; border: 0; flex: none; padding: 0;
+        background: var(--surface-3); position: relative; transition: background .15s;
+      }
+      .switch::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s;
+      }
+      .switch[aria-pressed="true"] { background: var(--primary); }
+      .switch[aria-pressed="true"]::after { left: 23px; }
+
+      /* ---------- Modal & toast ---------- */
+      .modal-backdrop {
+        position: fixed; inset: 0; background: rgba(8, 15, 22, .55); z-index: 100;
+        display: none; align-items: center; justify-content: center; padding: 18px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal { background: var(--surface); border-radius: 16px; width: 100%; max-width: 440px; box-shadow: var(--shadow-lg); padding: 24px; }
+      .modal h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+      .modal .sub { margin: 0 0 18px; font-size: 13.5px; color: var(--text-2); }
+      .modal-actions { display: flex; gap: 9px; justify-content: flex-end; margin-top: 6px; }
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 80px); z-index: 120;
+        background: var(--text); color: var(--bg); font-size: 13.5px; font-weight: 600; z-index: 400;
+        border-radius: 10px; padding: 12px 18px; box-shadow: var(--shadow-lg);
+        transition: transform .25s ease; max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { transform: translate(-50%, 0); }
+      [hidden] { display: none !important; }
+
+      /* ---------- Hero showpiece (Overview) ---------- */
+      .hero {
+        background: var(--hero-bg); color: var(--hero-text);
+        border: 1px solid var(--sidebar-border); border-radius: 20px;
+        box-shadow: var(--shadow); padding: 24px 26px 18px; margin-bottom: 16px;
+      }
+      .hero-top { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; }
+      .hero-label {
+        font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+        color: var(--hero-muted); display: flex; align-items: center; gap: 8px;
+      }
+      .hero-label::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: #ff6a33; flex: none; }
+      .hero-num {
+        font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+        font-size: 47px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; margin-top: 7px;
+      }
+      .hero .kpi-delta { margin-top: 10px; }
+      .hero-legend { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--hero-muted); padding-bottom: 5px; }
+      .hero-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+      .hero .chart-wrap { padding: 12px 0 2px; }
+      .hero-ticker {
+        display: flex; align-items: center; gap: 10px; min-height: 24px;
+        border-top: 1px solid rgba(255,255,255,.12); margin-top: 12px; padding-top: 13px;
+        font-size: 13px; color: var(--hero-muted);
+      }
+      .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6a33; flex: none; animation: pulse 2.2s infinite; }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(255,106,51,.45); }
+        70% { box-shadow: 0 0 0 7px rgba(255,106,51,0); }
+        100% { box-shadow: 0 0 0 0 rgba(255,106,51,0); }
+      }
+      .live-tag {
+        font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 600;
+        letter-spacing: .12em; text-transform: uppercase; color: #ff8c5a; flex: none;
+      }
+      #tickerText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .spark { width: 100%; height: 34px; display: block; margin-top: 12px; }
+
+      /* ---------- Command palette ---------- */
+      .palette-backdrop {
+        position: fixed; inset: 0; background: rgba(8, 12, 10, .55); z-index: 140;
+        display: flex; align-items: flex-start; justify-content: center; padding: 11vh 16px 16px;
+      }
+      .palette {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+        box-shadow: var(--shadow-lg); width: min(580px, 100%); overflow: hidden;
+      }
+      .palette-input-row { display: flex; align-items: center; gap: 10px; padding: 4px 14px; border-bottom: 1px solid var(--border); }
+      .palette-input-row svg { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+      .palette-input-row input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; color: var(--text); font-size: 15.5px; outline: none; }
+      .palette-input-row kbd {
+        font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: var(--text-3);
+        border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 2px 6px; flex: none;
+      }
+      .palette-list { max-height: 46vh; overflow-y: auto; padding: 7px; }
+      .palette-item {
+        display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+        border: 0; background: transparent; color: var(--text);
+        border-radius: 10px; padding: 9px 11px; min-height: 48px;
+      }
+      .palette-item .pi-main { flex: 1; min-width: 0; }
+      .palette-item b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .palette-item .pi-sub { display: block; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .palette-item .pi-tag {
+        flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+        color: var(--text-3); background: var(--surface-2); border-radius: 99px; padding: 3px 8px;
+      }
+      .palette-item.sel { background: var(--primary-soft); }
+      .palette-item.sel .pi-tag { background: var(--surface); color: var(--primary); }
+      .palette-empty { padding: 22px; text-align: center; color: var(--text-3); font-size: 13.5px; }
+      @media (max-width: 640px) {
+        .hero { padding: 20px 18px 14px; }
+        .hero-num { font-size: 34px; }
+        .hero-legend { margin-left: 0; }
+      }
+
+      /* ---------- Sign-in gate (Google + allowlist) ---------- */
+      .auth-screen {
+        position: fixed; inset: 0; z-index: 300; overflow-y: auto;
+        background: #0b0f0c; color: #eef4ee;
+        display: flex; align-items: center; justify-content: center; padding: 28px 16px;
+      }
+      .auth-card {
+        width: min(430px, 100%); background: #131a15; border: 1px solid #232f27;
+        border-radius: 20px; padding: 30px 28px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+      }
+      .auth-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 22px; }
+      .auth-brand .brand-name { font-size: 18px; }
+      .auth-card h1 {
+        font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+        font-size: 25px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px;
+      }
+      .auth-card .auth-sub { color: #93a89a; font-size: 13.5px; margin: 0 0 20px; }
+      .auth-lock {
+        display: flex; gap: 10px; align-items: flex-start; background: #1a221c;
+        border: 1px solid #2a362c; border-radius: 12px; padding: 12px 14px; margin-bottom: 20px;
+        font-size: 12.5px; color: #a5b5a9; line-height: 1.45;
+      }
+      .auth-lock svg { width: 17px; height: 17px; flex: none; color: #ff6a33; margin-top: 1px; }
+      .auth-lock b { color: #eef4ee; }
+      .google-btn-wrap { display: flex; justify-content: center; min-height: 44px; }
+      .google-btn {
+        display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%;
+        height: 48px; border-radius: 10px; border: 1px solid #3a463c; background: #ffffff;
+        color: #1f1f1f; font-weight: 600; font-size: 14.5px;
+      }
+      .google-btn:hover { background: #f1f3f1; }
+      .google-btn svg { width: 20px; height: 20px; flex: none; }
+      .auth-note {
+        margin-top: 16px; background: #2a1c0e; border: 1px solid #4a3319; color: #f5c98a;
+        border-radius: 10px; padding: 11px 13px; font-size: 12.5px; line-height: 1.5;
+      }
+      .auth-note code, .auth-code {
+        font-family: "JetBrains Mono", monospace; font-size: 11.5px;
+        background: rgba(0,0,0,.35); border-radius: 5px; padding: 1px 5px;
+      }
+      .auth-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; color: #718276; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #232f27; }
+      .auth-demo p { font-size: 12.5px; color: #93a89a; margin: 0 0 10px; line-height: 1.5; }
+      .demo-acct {
+        display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+        background: #1a221c; border: 1px solid #2a362c; color: #eef4ee;
+        border-radius: 11px; padding: 10px 13px; margin-bottom: 8px; min-height: 52px;
+      }
+      .demo-acct:hover { border-color: #ff6a33; }
+      .demo-acct .avatar { width: 34px; height: 34px; font-size: 12px; }
+      .demo-acct b { display: block; font-size: 13.5px; }
+      .demo-acct span { font-size: 12px; color: #93a89a; }
+      .demo-acct .tag { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; border-radius: 99px; padding: 3px 9px; }
+      .tag-allowed { background: #14301f; color: #4ade80; }
+      .tag-blocked { background: #3d1a1a; color: #f87171; }
+      .auth-custom { display: flex; gap: 8px; margin-top: 10px; }
+      .auth-custom input {
+        flex: 1; min-width: 0; height: 44px; border-radius: 10px; padding: 0 12px;
+        border: 1px solid #2a362c; background: #0e130f; color: #eef4ee; font-size: 13.5px;
+      }
+      .auth-custom input:focus { border-color: #ff6a33; outline: none; }
+      .auth-custom button {
+        height: 44px; border-radius: 10px; border: 0; padding: 0 16px; flex: none;
+        background: #e8490f; color: #fff; font-weight: 700; font-size: 13.5px;
+      }
+      .auth-denied { text-align: center; padding: 8px 0 2px; }
+      .auth-denied .deny-ic {
+        width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 14px;
+        background: #3d1a1a; color: #f87171; display: grid; place-items: center;
+      }
+      .auth-denied .deny-ic svg { width: 27px; height: 27px; }
+      .auth-denied h2 { font-size: 19px; margin: 0 0 6px; font-family: "Bricolage Grotesque", sans-serif; }
+      .auth-denied p { color: #93a89a; font-size: 13.5px; margin: 0 0 8px; line-height: 1.55; }
+      .auth-denied .deny-email { color: #eef4ee; font-weight: 700; word-break: break-all; }
+      .auth-back {
+        margin-top: 14px; width: 100%; height: 46px; border-radius: 10px;
+        border: 1px solid #3a463c; background: transparent; color: #eef4ee; font-weight: 600; font-size: 14px;
+      }
+      .auth-back:hover { background: #1a221c; }
+      .auth-lang { display: flex; justify-content: center; margin-top: 20px; }
+      .auth-lang .lang-switch { border-color: #2a362c; }
+      .auth-lang .lang-switch button { background: #1a221c; color: #a5b5a9; }
+      .auth-lang .lang-switch button.active { background: #e8490f; color: #fff; }
+      /* signed-in user / sign out in sidebar */
+      .signout-btn {
+        width: 36px; height: 36px; flex: none; border-radius: 8px; border: 0; margin-left: auto;
+        background: transparent; color: var(--sidebar-muted); display: grid; place-items: center;
+      }
+      .signout-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+      .signout-btn svg { width: 18px; height: 18px; }
+      /* access control (Settings) */
+      .access-row { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .access-row:last-of-type { border-bottom: 0; }
+      .access-row .avatar { width: 32px; height: 32px; font-size: 11px; }
+      .access-row .who { flex: 1; min-width: 0; }
+      .access-row .who b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .access-row .who span { font-size: 12px; color: var(--text-3); }
+      .access-remove {
+        border: 1px solid var(--border-strong); background: var(--surface); color: var(--red);
+        border-radius: 8px; font-weight: 600; font-size: 12.5px; padding: 0 11px; height: 34px; flex: none;
+      }
+      .access-remove:disabled { opacity: .45; color: var(--text-3); cursor: default; }
+      .access-add { display: flex; gap: 8px; margin-top: 12px; }
+      .access-add input {
+        flex: 1; min-width: 0; height: 40px; border-radius: 9px; padding: 0 12px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      }
+      .access-add input:focus { border-color: var(--primary); outline: none; }
+      .access-add button { height: 40px; flex: none; }
+      .config-snippet {
+        font-family: "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.6;
+        background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+        padding: 12px 14px; white-space: pre-wrap; word-break: break-all; margin: 12px 0 0;
+      }
+
+      /* ---------- Collapsible sidebar (hides completely) ---------- */
+      .app { transition: grid-template-columns .25s ease; }
+      .nav-item > span { white-space: nowrap; }
+      @media (min-width: 901px) {
+        .app.sb-collapsed { grid-template-columns: minmax(0, 1fr); }
+        .app.sb-collapsed .sidebar { display: none; }
+      }
+      @media (max-width: 900px) {
+        .collapse-btn { display: none; }
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 1100px) {
+        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .grid-2, .grid-2b { grid-template-columns: 1fr; }
+        .settings-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 900px) {
+        .app { grid-template-columns: 1fr; }
+        .sidebar {
+          position: fixed; left: 0; top: 0; width: 264px;
+          display: none; margin: 0; border: 0; border-radius: 0; height: 100dvh;
+        }
+        .sidebar.open { display: flex; box-shadow: var(--shadow-lg); }
+        .backdrop {
+          display: block; position: fixed; inset: 0; background: rgba(8,15,22,.5);
+          z-index: 55; opacity: 0; pointer-events: none; transition: opacity .22s;
+        }
+        .backdrop.show { opacity: 1; pointer-events: auto; }
+        .menu-btn { display: grid; }
+        .topbar { padding: 12px 16px; }
+        .content { padding: 20px 16px 48px; }
+        .kanban { grid-template-columns: 1fr; }
+        .search-wrap.top-search { display: none; }
+      }
+      @media (max-width: 640px) {
+        .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+        .kpi { padding: 14px; }
+        .kpi-value { font-size: 22px; }
+        .kpi-delta { white-space: nowrap; max-width: 100%; }
+        .kpi-delta span { display: none; }
+        .page-head h1 { font-size: 22px; }
+        .page-head .actions { margin-left: 0; }
+        /* tables become stacked cards */
+        .table-scroll { overflow-x: visible; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tbody tr { padding: 10px 6px; border-bottom: 1px solid var(--border); }
+        tbody td { border-bottom: 0; padding: 5px 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; text-align: right; }
+        tbody td::before {
+          content: attr(data-label); font-size: 11px; font-weight: 700; letter-spacing: .05em;
+          text-transform: uppercase; color: var(--text-3); text-align: left; flex: none;
+        }
+        tbody td.cell-main { justify-content: flex-start; text-align: left; }
+        tbody td.cell-main::before { display: none; }
+        .cell-person { text-align: left; }
+        tbody tr:hover { background: transparent; }
+        .empty-row td { display: block; text-align: center; }
+        .empty-row td::before { display: none; }
+        .donut-flex { flex-direction: column; align-items: flex-start; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============ SIGN-IN GATE ============ -->
+    <div class="auth-screen" id="authScreen">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2" opacity="0"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">Slateboard</div>
+            <div class="brand-sub" data-i18n="brand_sub">Admin Template</div>
+          </div>
+        </div>
+
+        <div id="authMain">
+          <h1 data-i18n="auth_title">Owner sign-in</h1>
+          <p class="auth-sub" data-i18n="auth_sub">This dashboard holds revenue and business data. Only approved Google accounts can get in.</p>
+          <div class="auth-lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <div data-i18n="auth_lock">Access is restricted to the <b>allowlist</b> — by default only the owner / admin account. Staff accounts are turned away, so revenue figures stay out of reach.</div>
+          </div>
+
+          <!-- Real Google button renders here once the buyer sets their OAuth Client ID -->
+          <div class="google-btn-wrap" id="googleBtnWrap" hidden></div>
+          <button class="google-btn" id="googleFallbackBtn" type="button">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+            <span data-i18n="auth_google">Continue with Google</span>
+          </button>
+          <div class="auth-note" id="authSetupNote">
+            <span data-i18n="auth_not_configured">Google sign-in is not connected yet. The buyer connects their own Google account by pasting an OAuth Client ID into</span>
+            <code>AUTH_CONFIG</code>
+            <span data-i18n="auth_not_configured2">in the page code — until then, use the demo accounts below to preview the allowlist.</span>
+          </div>
+
+          <div class="auth-demo" id="authDemo">
+            <div class="auth-divider" data-i18n="auth_demo_divider">Demo preview</div>
+            <p data-i18n="auth_demo_text">Try the gate the way a real Google sign-in behaves — one account is on the allowlist, the other is not:</p>
+            <button class="demo-acct" type="button" data-demo-email="owner@yourcompany.com" data-demo-name="Alex Rivera">
+              <span class="avatar" style="background:#e8490f">AR</span>
+              <span><b>Alex Rivera</b><span>owner@yourcompany.com</span></span>
+              <span class="tag tag-allowed" data-i18n="auth_allowed_tag">Allowed</span>
+            </button>
+            <button class="demo-acct" type="button" data-demo-email="staff@yourcompany.com" data-demo-name="Staff Member">
+              <span class="avatar" style="background:#2563eb">SM</span>
+              <span><b data-i18n="auth_staff_name">Staff Member</b><span>staff@yourcompany.com</span></span>
+              <span class="tag tag-blocked" data-i18n="auth_blocked_tag">Blocked</span>
+            </button>
+            <div class="auth-custom">
+              <input id="demoEmail" type="email" data-i18n-ph="auth_custom_ph" placeholder="Or type any email to test…" autocomplete="off" />
+              <button type="button" id="demoEmailBtn" data-i18n="auth_try">Try it</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-denied" id="authDenied" hidden>
+          <div class="deny-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/></svg>
+          </div>
+          <h2 data-i18n="auth_denied_title">Access denied</h2>
+          <p><span class="deny-email" id="deniedEmail"></span></p>
+          <p data-i18n="auth_denied_text">This Google account is not on the allowlist for this dashboard. Only the owner / admin can sign in. If this should be you, ask the owner to add your email under Settings → Access control.</p>
+          <button class="auth-back" type="button" id="deniedBack" data-i18n="auth_try_other">Try a different account</button>
+        </div>
+
+        <div class="auth-lang">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button id="authLangEn" class="active" type="button">EN</button>
+            <button id="authLangId" type="button">ID</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app" id="appRoot" hidden>
+      <!-- ============ SIDEBAR ============ -->
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2" opacity="0"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">Slateboard</div>
+            <div class="brand-sub" data-i18n="brand_sub">Admin Template</div>
+          </div>
+        </div>
+        <nav class="nav" id="mainNav">
+          <div class="nav-group-label" data-i18n="nav_main">Main</div>
+          <a class="nav-item active" data-view="overview" href="#/overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span data-i18n="nav_overview">Overview</span>
+          </a>
+          <a class="nav-item" data-view="analytics" href="#/analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+            <span data-i18n="nav_analytics">Analytics</span>
+          </a>
+          <div class="nav-group-label" data-i18n="nav_manage">Manage</div>
+          <a class="nav-item" data-view="customers" href="#/customers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span data-i18n="nav_customers">Customers</span>
+          </a>
+          <a class="nav-item" data-view="orders" href="#/orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            <span data-i18n="nav_orders">Orders</span>
+            <span class="nav-badge" id="ordersBadge">12</span>
+          </a>
+          <a class="nav-item" data-view="projects" href="#/projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
+            <span data-i18n="nav_projects">Projects</span>
+          </a>
+          <div class="nav-group-label" data-i18n="nav_system">System</div>
+          <a class="nav-item" data-view="settings" href="#/settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="nav_settings">Settings</span>
+          </a>
+        </nav>
+        <div class="side-user">
+          <div class="avatar" id="sideAvatar" style="background:#e8490f">AR</div>
+          <div class="who">
+            <b id="sideUserName">Alex Rivera</b>
+            <span id="sideUserEmail" data-i18n="role_admin">Administrator</span>
+          </div>
+          <button class="signout-btn" id="signOutBtn" type="button" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </div>
+      </aside>
+      <div class="backdrop" id="backdrop"></div>
+
+      <!-- ============ MAIN ============ -->
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <button class="icon-btn collapse-btn" id="collapseBtn" aria-label="Toggle sidebar" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="search-wrap top-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input class="search-input" id="globalSearch" type="search" readonly data-i18n-ph="search_ph" placeholder="Search customers, orders…" aria-label="Search" />
+            <kbd class="search-kbd">⌘K</kbd>
+          </div>
+          <div class="topbar-spacer"></div>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button id="langEn" class="active">EN</button>
+            <button id="langId">ID</button>
+          </div>
+          <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+            <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <div style="position:relative">
+            <button class="icon-btn" id="bellBtn" aria-label="Notifications" aria-haspopup="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span class="bell-dot" id="bellDot"></span>
+            </button>
+            <div class="notif-panel" id="notifPanel" hidden>
+              <h4 data-i18n="notif_title">Notifications</h4>
+              <div class="notif-item">
+                <div class="notif-ic" style="background:var(--primary-soft);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
+                <div><p data-i18n="notif_1">Payment of $4,290 received from Northwind Labs</p><time data-i18n="notif_1t">12 min ago</time></div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-ic" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div>
+                <div><p data-i18n="notif_2">38 new sign-ups in the last 24 hours</p><time data-i18n="notif_2t">1 hour ago</time></div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-ic" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+                <div><p data-i18n="notif_3">Server CPU above 85% on api-eu-2</p><time data-i18n="notif_3t">3 hours ago</time></div>
+              </div>
+            </div>
+          </div>
+          <button class="top-avatar" id="avatarBtn" aria-label="Account">
+            <span class="avatar" id="topAvatar" style="background:#e8490f">AR</span>
+          </button>
+        </header>
+
+        <main class="content">
+          <!-- ============ OVERVIEW ============ -->
+          <section data-panel="overview">
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="ov_title">Overview</h1>
+                <p class="sub" data-i18n="ov_sub">Welcome back, Alex — here is what is happening across your business today.</p>
+              </div>
+              <div class="actions">
+                <span class="demo-chip" data-i18n="demo_data">Sample data</span>
+                <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+                  <button data-range="7d">7D</button>
+                  <button data-range="30d">30D</button>
+                  <button data-range="12m" class="active">12M</button>
+                </div>
+                <button class="btn" id="exportBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                  <span data-i18n="export">Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="card kpi">
+                <div class="kpi-top">
+                  <span class="kpi-label" data-i18n="kpi_aov">Avg. Order Value</span>
+                </div>
+                <div class="kpi-value mono" id="aovValue">—</div>
+                <span class="kpi-delta up" id="aovDelta">—</span>
+                <svg class="spark" id="sparkAov" style="color:var(--primary)" aria-hidden="true"></svg>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top">
+                  <span class="kpi-label" data-i18n="kpi_users">Active Users</span>
+                </div>
+                <div class="kpi-value mono">24,512</div>
+                <span class="kpi-delta up">▲ 8.2% <span data-i18n="vs_prev">vs prev. period</span></span>
+                <svg class="spark" id="sparkUsers" style="color:#2563eb" aria-hidden="true"></svg>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top">
+                  <span class="kpi-label" data-i18n="kpi_orders">Total Orders</span>
+                </div>
+                <div class="kpi-value mono">8,294</div>
+                <span class="kpi-delta up">▲ 3.6% <span data-i18n="vs_prev">vs prev. period</span></span>
+                <svg class="spark" id="sparkOrders" style="color:#d97706" aria-hidden="true"></svg>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top">
+                  <span class="kpi-label" data-i18n="kpi_conv">Conversion Rate</span>
+                </div>
+                <div class="kpi-value mono">3.42%</div>
+                <span class="kpi-delta down">▼ 0.4% <span data-i18n="vs_prev">vs prev. period</span></span>
+                <svg class="spark" id="sparkConv" style="color:var(--red)" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <div class="hero">
+              <div class="hero-top">
+                <div>
+                  <div class="hero-label" data-i18n="kpi_revenue">Total Revenue</div>
+                  <div class="hero-num" id="heroRevenue">—</div>
+                  <span class="kpi-delta up" id="heroDelta">—</span>
+                </div>
+                <div class="hero-legend">
+                  <span><i style="background:#ff6a33"></i><span data-i18n="legend_current">Current period</span></span>
+                  <span><i style="background:#7d8f83"></i><span data-i18n="legend_previous">Previous period</span></span>
+                </div>
+              </div>
+              <div class="chart-wrap"><svg id="revenueChart" viewBox="0 0 720 300" role="img" aria-label="Revenue chart"></svg></div>
+              <div class="hero-ticker">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span class="live-tag" data-i18n="live_feed">Live feed</span>
+                <span id="tickerText"></span>
+              </div>
+            </div>
+
+            <div class="grid-2b">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 data-i18n="channel_title">Sales by Channel</h3>
+                    <p data-i18n="channel_sub">Share of total revenue</p>
+                  </div>
+                </div>
+                <div class="donut-flex">
+                  <svg id="donutChart" width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Sales by channel donut chart"></svg>
+                  <div class="donut-legend" id="donutLegend"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 data-i18n="activity_title">Recent Activity</h3>
+                    <p data-i18n="activity_sub">Latest events across the workspace</p>
+                  </div>
+                </div>
+                <div class="activity" id="activityList"></div>
+              </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="card-head">
+                  <div>
+                    <h3 data-i18n="recent_orders_title">Recent Orders</h3>
+                    <p data-i18n="recent_orders_sub">The five most recent orders</p>
+                  </div>
+                  <div class="right"><a class="btn" href="#/orders"><span data-i18n="view_all">View all</span></a></div>
+                </div>
+                <div class="table-scroll">
+                  <table>
+                    <thead><tr>
+                      <th data-i18n="th_order">Order</th><th data-i18n="th_customer">Customer</th>
+                      <th data-i18n="th_amount">Amount</th><th data-i18n="th_status">Status</th>
+                    </tr></thead>
+                    <tbody id="recentOrdersBody"></tbody>
+                  </table>
+                </div>
+            </div>
+          </section>
+
+          <!-- ============ ANALYTICS ============ -->
+          <section data-panel="analytics" hidden>
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="an_title">Analytics</h1>
+                <p class="sub" data-i18n="an_sub">Traffic, engagement and where your visitors come from.</p>
+              </div>
+              <div class="actions"><span class="demo-chip" data-i18n="demo_data">Sample data</span></div>
+            </div>
+            <div class="kpi-grid">
+              <div class="card kpi">
+                <div class="kpi-top"><span class="kpi-label" data-i18n="an_sessions">Sessions</span></div>
+                <div class="kpi-value mono" id="anSessionsTotal">—</div>
+                <span class="kpi-delta up">▲ 12.4% <span data-i18n="vs_prev">vs prev. period</span></span>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top"><span class="kpi-label" data-i18n="an_pageviews">Page Views</span></div>
+                <div class="kpi-value mono">312,908</div>
+                <span class="kpi-delta up">▲ 6.1% <span data-i18n="vs_prev">vs prev. period</span></span>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top"><span class="kpi-label" data-i18n="an_duration">Avg. Session Duration</span></div>
+                <div class="kpi-value mono">4m 32s</div>
+                <span class="kpi-delta down">▼ 1.8% <span data-i18n="vs_prev">vs prev. period</span></span>
+              </div>
+              <div class="card kpi">
+                <div class="kpi-top"><span class="kpi-label" data-i18n="an_bounce">Bounce Rate</span></div>
+                <div class="kpi-value mono">38.2%</div>
+                <span class="kpi-delta up">▲ 2.3% <span data-i18n="vs_prev">vs prev. period</span></span>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 data-i18n="an_chart_title">Sessions by Month</h3>
+                    <p data-i18n="an_chart_sub">Total sessions, last 8 months</p>
+                  </div>
+                </div>
+                <div class="chart-wrap"><svg id="barChart" viewBox="0 0 720 300" role="img" aria-label="Sessions bar chart"></svg></div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h3 data-i18n="an_sources_title">Traffic Sources</h3>
+                    <p data-i18n="an_sources_sub">Share of all sessions</p>
+                  </div>
+                </div>
+                <div id="sourceList" style="padding-bottom:10px"></div>
+              </div>
+            </div>
+            <div class="card table-card">
+              <div class="card-head">
+                <div>
+                  <h3 data-i18n="an_pages_title">Top Pages</h3>
+                  <p data-i18n="an_pages_sub">Most visited pages this month</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr>
+                    <th data-i18n="th_page">Page</th><th data-i18n="th_views">Views</th>
+                    <th data-i18n="th_unique">Unique</th><th data-i18n="th_bounce">Bounce</th>
+                  </tr></thead>
+                  <tbody id="topPagesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ CUSTOMERS ============ -->
+          <section data-panel="customers" hidden>
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="cu_title">Customers</h1>
+                <p class="sub" data-i18n="cu_sub">Manage your customer base — search, filter and add new accounts.</p>
+              </div>
+              <div class="actions">
+                <span class="demo-chip" data-i18n="demo_data">Sample data</span>
+                <button class="btn btn-primary" id="addCustomerBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span data-i18n="add_customer">Add Customer</span>
+                </button>
+              </div>
+            </div>
+            <div class="card table-card">
+              <div class="table-toolbar">
+                <div class="search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                  <input class="search-input" id="customerSearch" type="search" data-i18n-ph="cu_search_ph" placeholder="Search by name, company or email…" />
+                </div>
+                <select class="select" id="customerStatusFilter" aria-label="Status filter">
+                  <option value="all" data-i18n="filter_all_status">All statuses</option>
+                  <option value="active" data-i18n="st_active">Active</option>
+                  <option value="trial" data-i18n="st_trial">Trial</option>
+                  <option value="churned" data-i18n="st_churned">Churned</option>
+                </select>
+                <select class="select" id="customerPlanFilter" aria-label="Plan filter">
+                  <option value="all" data-i18n="filter_all_plans">All plans</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Growth">Growth</option>
+                  <option value="Enterprise">Enterprise</option>
+                </select>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr>
+                    <th data-i18n="th_customer">Customer</th><th data-i18n="th_status">Status</th>
+                    <th data-i18n="th_plan">Plan</th><th data-i18n="th_spent">Total Spent</th><th data-i18n="th_joined">Joined</th>
+                  </tr></thead>
+                  <tbody id="customersBody"></tbody>
+                </table>
+              </div>
+              <div class="table-foot">
+                <span id="customersCount"></span>
+                <div class="pager">
+                  <button id="custPrev" data-i18n="prev">Prev</button>
+                  <span id="custPages" style="display:flex;gap:6px"></span>
+                  <button id="custNext" data-i18n="next">Next</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ ORDERS ============ -->
+          <section data-panel="orders" hidden>
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="or_title">Orders</h1>
+                <p class="sub" data-i18n="or_sub">Track and fulfil orders across all sales channels.</p>
+              </div>
+              <div class="actions"><span class="demo-chip" data-i18n="demo_data">Sample data</span></div>
+            </div>
+            <div class="card table-card">
+              <div class="table-toolbar">
+                <div class="chips" id="orderChips">
+                  <button class="chip active" data-ofilter="all" data-i18n="filter_all">All</button>
+                  <button class="chip" data-ofilter="completed" data-i18n="st_completed">Completed</button>
+                  <button class="chip" data-ofilter="processing" data-i18n="st_processing">Processing</button>
+                  <button class="chip" data-ofilter="shipped" data-i18n="st_shipped">Shipped</button>
+                  <button class="chip" data-ofilter="cancelled" data-i18n="st_cancelled">Cancelled</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table>
+                  <thead><tr>
+                    <th data-i18n="th_order">Order</th><th data-i18n="th_customer">Customer</th>
+                    <th data-i18n="th_product">Product</th><th data-i18n="th_amount">Amount</th>
+                    <th data-i18n="th_status">Status</th><th data-i18n="th_date">Date</th>
+                  </tr></thead>
+                  <tbody id="ordersBody"></tbody>
+                </table>
+              </div>
+              <div class="table-foot"><span id="ordersCount"></span></div>
+            </div>
+          </section>
+
+          <!-- ============ PROJECTS ============ -->
+          <section data-panel="projects" hidden>
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="pr_title">Projects</h1>
+                <p class="sub" data-i18n="pr_sub">Product roadmap board — add a task in any column to try it.</p>
+              </div>
+              <div class="actions"><span class="demo-chip" data-i18n="demo_data">Sample data</span></div>
+            </div>
+            <div class="kanban" id="kanban"></div>
+          </section>
+
+          <!-- ============ SETTINGS ============ -->
+          <section data-panel="settings" hidden>
+            <div class="page-head">
+              <div>
+                <h1 data-i18n="se_title">Settings</h1>
+                <p class="sub" data-i18n="se_sub">Workspace profile, notifications and appearance.</p>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <div class="card card-pad">
+                <h3 style="margin:0 0 16px;font-size:15.5px" data-i18n="se_profile">Profile</h3>
+                <div class="field">
+                  <label for="fName" data-i18n="se_name">Full name</label>
+                  <input id="fName" value="Alex Rivera" />
+                </div>
+                <div class="field">
+                  <label for="fEmail" data-i18n="se_email">Email address</label>
+                  <input id="fEmail" type="email" value="alex@yourcompany.com" />
+                  <p class="hint" data-i18n="se_email_hint">Used for sign-in and billing receipts.</p>
+                </div>
+                <div class="field">
+                  <label for="fCompany" data-i18n="se_company">Company</label>
+                  <input id="fCompany" value="Your Company Inc." />
+                </div>
+                <div class="field">
+                  <label for="fRole" data-i18n="se_role">Role</label>
+                  <select id="fRole">
+                    <option data-i18n="role_admin">Administrator</option>
+                    <option data-i18n="role_manager">Manager</option>
+                    <option data-i18n="role_member">Team member</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fLang" data-i18n="se_language">Interface language</label>
+                  <select id="fLang">
+                    <option value="en">English</option>
+                    <option value="id">Bahasa Indonesia</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" id="applyProfileBtn"><span data-i18n="se_apply">Apply changes</span></button>
+              </div>
+              <div>
+                <div class="card card-pad" style="margin-bottom:16px">
+                  <h3 style="margin:0 0 6px;font-size:15.5px" data-i18n="se_notif">Notifications</h3>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_n1">Order updates</b><span data-i18n="se_n1d">Email when an order is placed or fulfilled</span></div>
+                    <button class="switch" data-setting="orders" aria-pressed="true" aria-label="Order updates"></button>
+                  </div>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_n2">Weekly report</b><span data-i18n="se_n2d">A summary of revenue and traffic every Monday</span></div>
+                    <button class="switch" data-setting="report" aria-pressed="true" aria-label="Weekly report"></button>
+                  </div>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_n3">Product news</b><span data-i18n="se_n3d">New features and template updates</span></div>
+                    <button class="switch" data-setting="news" aria-pressed="false" aria-label="Product news"></button>
+                  </div>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_n4">Security alerts</b><span data-i18n="se_n4d">Sign-ins from new devices and locations</span></div>
+                    <button class="switch" data-setting="security" aria-pressed="true" aria-label="Security alerts"></button>
+                  </div>
+                </div>
+                <div class="card card-pad">
+                  <h3 style="margin:0 0 6px;font-size:15.5px" data-i18n="se_appearance">Appearance</h3>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_theme">Theme</b><span data-i18n="se_theme_d">Follows your device by default</span></div>
+                    <div class="seg" id="themeSeg">
+                      <button data-theme-val="light" data-i18n="theme_light">Light</button>
+                      <button data-theme-val="dark" data-i18n="theme_dark">Dark</button>
+                    </div>
+                  </div>
+                  <div class="set-row">
+                    <div class="txt"><b data-i18n="se_compact">Compact tables</b><span data-i18n="se_compact_d">Reduce row spacing in data tables</span></div>
+                    <button class="switch" id="compactSwitch" aria-pressed="false" aria-label="Compact tables"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card-pad" style="margin-top:16px">
+              <h3 style="margin:0 0 4px;font-size:15.5px" data-i18n="se_access">Access control — who can sign in</h3>
+              <p style="margin:0 0 8px;font-size:13px;color:var(--text-2)" data-i18n="se_access_d">Sign-in is Google-only and limited to the emails below. Anyone else — including staff Google accounts — is denied at the door and never sees revenue data. Changes here apply to this session; to make them permanent, copy the updated list into AUTH_CONFIG in the page code.</p>
+              <div id="accessList"></div>
+              <div class="access-add">
+                <input id="accessEmail" type="email" data-i18n-ph="se_access_ph" placeholder="Add an allowed email…" autocomplete="off" />
+                <button class="btn btn-primary" id="accessAddBtn" type="button"><span data-i18n="se_access_add">Allow</span></button>
+              </div>
+              <div class="set-row" style="margin-top:14px">
+                <div class="txt"><b data-i18n="se_google">Google sign-in (OAuth)</b><span id="googleStatusText" data-i18n="se_google_off">Not connected yet — the buyer pastes their own Google OAuth Client ID into AUTH_CONFIG to enable real sign-in.</span></div>
+                <span class="badge badge-amber" id="googleStatusBadge" data-i18n="se_google_badge_off">Setup needed</span>
+              </div>
+              <pre class="config-snippet" id="configSnippet"></pre>
+              <div class="modal-actions" style="justify-content:flex-start">
+                <button class="btn" id="copyConfigBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span data-i18n="se_copy_config">Copy config snippet</span>
+                </button>
+                <button class="btn" id="signOutBtn2" type="button"><span data-i18n="auth_signout">Sign out</span></button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============ COMMAND PALETTE ============ -->
+    <div class="palette-backdrop" id="palette" hidden>
+      <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="palette-input-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="paletteInput" type="text" autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+        <div class="palette-list" id="paletteList" role="listbox"></div>
+      </div>
+    </div>
+
+    <!-- ============ ADD CUSTOMER MODAL ============ -->
+    <div class="modal-backdrop" id="customerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal">
+        <h3 id="modalTitle" data-i18n="modal_title">Add customer</h3>
+        <p class="sub" data-i18n="modal_sub">The new customer appears in the table right away (this session only).</p>
+        <form id="customerForm">
+          <div class="field">
+            <label for="mName" data-i18n="se_name">Full name</label>
+            <input id="mName" required maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="mCompany" data-i18n="se_company">Company</label>
+            <input id="mCompany" required maxlength="60" />
+          </div>
+          <div class="field">
+            <label for="mEmail" data-i18n="se_email">Email address</label>
+            <input id="mEmail" type="email" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="mPlan" data-i18n="th_plan">Plan</label>
+            <select id="mPlan">
+              <option>Starter</option><option>Growth</option><option>Enterprise</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn" id="modalCancel" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" data-i18n="add_customer">Add Customer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* ================= I18N ================= */
+      var I18N = {
+        en: {
+          brand_sub: "Admin Template",
+          nav_main: "Main", nav_manage: "Manage", nav_system: "System",
+          nav_overview: "Overview", nav_analytics: "Analytics", nav_customers: "Customers",
+          nav_orders: "Orders", nav_projects: "Projects", nav_settings: "Settings",
+          role_admin: "Administrator", role_manager: "Manager", role_member: "Team member",
+          search_ph: "Search customers, orders…",
+          notif_title: "Notifications",
+          notif_1: "Payment of $4,290 received from Northwind Labs", notif_1t: "12 min ago",
+          notif_2: "38 new sign-ups in the last 24 hours", notif_2t: "1 hour ago",
+          notif_3: "Server CPU above 85% on api-eu-2", notif_3t: "3 hours ago",
+          demo_data: "Sample data", export: "Export CSV", view_all: "View all",
+          ov_title: "Overview",
+          ov_sub: "Welcome back, Alex — here is what is happening across your business today.",
+          kpi_revenue: "Total Revenue", kpi_users: "Active Users", kpi_orders: "Total Orders", kpi_conv: "Conversion Rate",
+          vs_prev: "vs prev. period",
+          rev_chart_title: "Revenue",
+          legend_current: "Current period", legend_previous: "Previous period",
+          channel_title: "Sales by Channel", channel_sub: "Share of total revenue",
+          ch_online: "Online Store", ch_retail: "Retail", ch_partners: "Partners", ch_other: "Other",
+          activity_title: "Recent Activity", activity_sub: "Latest events across the workspace",
+          recent_orders_title: "Recent Orders", recent_orders_sub: "The five most recent orders",
+          an_title: "Analytics", an_sub: "Traffic, engagement and where your visitors come from.",
+          an_sessions: "Sessions", an_pageviews: "Page Views", an_duration: "Avg. Session Duration", an_bounce: "Bounce Rate",
+          an_chart_title: "Sessions by Month", an_chart_sub: "Total sessions, last 8 months",
+          an_sources_title: "Traffic Sources", an_sources_sub: "Share of all sessions",
+          src_organic: "Organic Search", src_direct: "Direct", src_social: "Social Media", src_referral: "Referral", src_email: "Email Campaign",
+          an_pages_title: "Top Pages", an_pages_sub: "Most visited pages this month",
+          cu_title: "Customers", cu_sub: "Manage your customer base — search, filter and add new accounts.",
+          add_customer: "Add Customer", cu_search_ph: "Search by name, company or email…",
+          filter_all_status: "All statuses", filter_all_plans: "All plans", filter_all: "All",
+          st_active: "Active", st_trial: "Trial", st_churned: "Churned",
+          st_completed: "Completed", st_processing: "Processing", st_shipped: "Shipped", st_cancelled: "Cancelled", st_paid: "Paid", st_pending: "Pending",
+          th_order: "Order", th_customer: "Customer", th_amount: "Amount", th_status: "Status",
+          th_plan: "Plan", th_spent: "Total Spent", th_joined: "Joined",
+          th_product: "Product", th_date: "Date", th_page: "Page", th_views: "Views", th_unique: "Unique", th_bounce: "Bounce",
+          prev: "Prev", next: "Next",
+          or_title: "Orders", or_sub: "Track and fulfil orders across all sales channels.",
+          pr_title: "Projects", pr_sub: "Product roadmap board — add a task in any column to try it.",
+          kb_todo: "To Do", kb_progress: "In Progress", kb_done: "Done",
+          kb_add_ph: "New task title…", kb_add: "Add",
+          prio_high: "High", prio_med: "Medium", prio_low: "Low",
+          se_title: "Settings", se_sub: "Workspace profile, notifications and appearance.",
+          se_profile: "Profile", se_name: "Full name", se_email: "Email address",
+          se_email_hint: "Used for sign-in and billing receipts.", se_company: "Company",
+          se_role: "Role", se_language: "Interface language", se_apply: "Apply changes",
+          se_notif: "Notifications",
+          se_n1: "Order updates", se_n1d: "Email when an order is placed or fulfilled",
+          se_n2: "Weekly report", se_n2d: "A summary of revenue and traffic every Monday",
+          se_n3: "Product news", se_n3d: "New features and template updates",
+          se_n4: "Security alerts", se_n4d: "Sign-ins from new devices and locations",
+          se_appearance: "Appearance", se_theme: "Theme", se_theme_d: "Follows your device by default",
+          theme_light: "Light", theme_dark: "Dark",
+          se_compact: "Compact tables", se_compact_d: "Reduce row spacing in data tables",
+          modal_title: "Add customer", modal_sub: "The new customer appears in the table right away (this session only).",
+          cancel: "Cancel",
+          showing: "Showing {a}–{b} of {n} customers",
+          orders_count: "{n} orders",
+          no_results: "No results match your filters.",
+          rev_total: "Total {total} · {delta} vs previous period",
+          toast_export: "Revenue data downloaded as CSV.",
+          toast_customer: "Customer added to the table.",
+          toast_profile: "Profile updated for this session.",
+          toast_task: "Task added.",
+          act_1: "New enterprise deal closed with Halcyon Group", act_1t: "25 minutes ago",
+          act_2: "Priya Nair upgraded from Starter to Growth", act_2t: "1 hour ago",
+          act_3: "Weekly report exported by Sarah Kim", act_3t: "2 hours ago",
+          act_4: "Refund issued for order #ORD-9017", act_4t: "4 hours ago",
+          act_5: "New API key created for the mobile app", act_5t: "Yesterday",
+          sessions_unit: "sessions",
+          kpi_aov: "Avg. Order Value", live_feed: "Live feed",
+          pal_ph: "Type a command or search…", pal_view: "View", pal_customer: "Customer", pal_order: "Order",
+          pal_empty: "No matches found.",
+          auth_title: "Owner sign-in",
+          auth_sub: "This dashboard holds revenue and business data. Only approved Google accounts can get in.",
+          auth_lock: "Access is restricted to the allowlist — by default only the owner / admin account. Staff accounts are turned away, so revenue figures stay out of reach.",
+          auth_google: "Continue with Google",
+          auth_not_configured: "Google sign-in is not connected yet. The buyer connects their own Google account by pasting an OAuth Client ID into",
+          auth_not_configured2: "in the page code — until then, use the demo accounts below to preview the allowlist.",
+          auth_demo_divider: "Demo preview",
+          auth_demo_text: "Try the gate the way a real Google sign-in behaves — one account is on the allowlist, the other is not:",
+          auth_staff_name: "Staff Member",
+          auth_allowed_tag: "Allowed", auth_blocked_tag: "Blocked",
+          auth_custom_ph: "Or type any email to test…", auth_try: "Try it",
+          auth_denied_title: "Access denied",
+          auth_denied_text: "This Google account is not on the allowlist for this dashboard. Only the owner / admin can sign in. If this should be you, ask the owner to add your email under Settings → Access control.",
+          auth_try_other: "Try a different account",
+          auth_signout: "Sign out",
+          auth_welcome: "Welcome back, {name} — here is what is happening across your business today.",
+          toast_signed_in: "Signed in as {email}.",
+          toast_signed_out: "Signed out. The dashboard is locked again.",
+          toast_google_not_configured: "Google sign-in isn't connected yet — use a demo account below, or add your OAuth Client ID in AUTH_CONFIG.",
+          toast_access_added: "{email} added to the allowlist.",
+          toast_access_removed: "{email} removed from the allowlist.",
+          toast_access_dup: "That email is already on the allowlist.",
+          toast_access_invalid: "Enter a valid email address.",
+          toast_config_copied: "Config snippet copied — paste it into AUTH_CONFIG in the page code.",
+          se_access: "Access control — who can sign in",
+          se_access_d: "Sign-in is Google-only and limited to the emails below. Anyone else — including staff Google accounts — is denied at the door and never sees revenue data. Changes here apply to this session; to make them permanent, copy the updated list into AUTH_CONFIG in the page code.",
+          se_access_ph: "Add an allowed email…", se_access_add: "Allow", se_access_remove: "Remove",
+          se_access_you: "This is the account you are signed in with",
+          se_access_owner: "Owner / admin",
+          se_google: "Google sign-in (OAuth)",
+          se_google_off: "Not connected yet — the buyer pastes their own Google OAuth Client ID into AUTH_CONFIG to enable real sign-in.",
+          se_google_on: "Connected — real Google accounts sign in and are checked against the allowlist.",
+          se_google_badge_off: "Setup needed", se_google_badge_on: "Connected",
+          se_copy_config: "Copy config snippet"
+        },
+        id: {
+          brand_sub: "Template Admin",
+          nav_main: "Utama", nav_manage: "Kelola", nav_system: "Sistem",
+          nav_overview: "Ringkasan", nav_analytics: "Analitik", nav_customers: "Pelanggan",
+          nav_orders: "Pesanan", nav_projects: "Proyek", nav_settings: "Pengaturan",
+          role_admin: "Administrator", role_manager: "Manajer", role_member: "Anggota tim",
+          search_ph: "Cari pelanggan, pesanan…",
+          notif_title: "Notifikasi",
+          notif_1: "Pembayaran $4.290 diterima dari Northwind Labs", notif_1t: "12 mnt lalu",
+          notif_2: "38 pendaftaran baru dalam 24 jam terakhir", notif_2t: "1 jam lalu",
+          notif_3: "CPU server di atas 85% pada api-eu-2", notif_3t: "3 jam lalu",
+          demo_data: "Data contoh", export: "Ekspor CSV", view_all: "Lihat semua",
+          ov_title: "Ringkasan",
+          ov_sub: "Selamat datang kembali, Alex — ini yang terjadi di bisnis Anda hari ini.",
+          kpi_revenue: "Total Pendapatan", kpi_users: "Pengguna Aktif", kpi_orders: "Total Pesanan", kpi_conv: "Tingkat Konversi",
+          vs_prev: "vs periode sebelumnya",
+          rev_chart_title: "Pendapatan",
+          legend_current: "Periode ini", legend_previous: "Periode sebelumnya",
+          channel_title: "Penjualan per Kanal", channel_sub: "Porsi dari total pendapatan",
+          ch_online: "Toko Online", ch_retail: "Ritel", ch_partners: "Mitra", ch_other: "Lainnya",
+          activity_title: "Aktivitas Terakhir", activity_sub: "Peristiwa terbaru di seluruh workspace",
+          recent_orders_title: "Pesanan Terakhir", recent_orders_sub: "Lima pesanan paling baru",
+          an_title: "Analitik", an_sub: "Lalu lintas, keterlibatan, dan asal pengunjung Anda.",
+          an_sessions: "Sesi", an_pageviews: "Tayangan Halaman", an_duration: "Durasi Sesi Rata-rata", an_bounce: "Rasio Pentalan",
+          an_chart_title: "Sesi per Bulan", an_chart_sub: "Total sesi, 8 bulan terakhir",
+          an_sources_title: "Sumber Lalu Lintas", an_sources_sub: "Porsi dari seluruh sesi",
+          src_organic: "Pencarian Organik", src_direct: "Langsung", src_social: "Media Sosial", src_referral: "Rujukan", src_email: "Kampanye Email",
+          an_pages_title: "Halaman Teratas", an_pages_sub: "Halaman paling sering dikunjungi bulan ini",
+          cu_title: "Pelanggan", cu_sub: "Kelola basis pelanggan Anda — cari, saring, dan tambah akun baru.",
+          add_customer: "Tambah Pelanggan", cu_search_ph: "Cari nama, perusahaan, atau email…",
+          filter_all_status: "Semua status", filter_all_plans: "Semua paket", filter_all: "Semua",
+          st_active: "Aktif", st_trial: "Uji Coba", st_churned: "Berhenti",
+          st_completed: "Selesai", st_processing: "Diproses", st_shipped: "Dikirim", st_cancelled: "Dibatalkan", st_paid: "Lunas", st_pending: "Menunggu",
+          th_order: "Pesanan", th_customer: "Pelanggan", th_amount: "Jumlah", th_status: "Status",
+          th_plan: "Paket", th_spent: "Total Belanja", th_joined: "Bergabung",
+          th_product: "Produk", th_date: "Tanggal", th_page: "Halaman", th_views: "Dilihat", th_unique: "Unik", th_bounce: "Pentalan",
+          prev: "Sebelumnya", next: "Berikutnya",
+          or_title: "Pesanan", or_sub: "Lacak dan penuhi pesanan dari semua kanal penjualan.",
+          pr_title: "Proyek", pr_sub: "Papan roadmap produk — tambahkan tugas di kolom mana pun untuk mencoba.",
+          kb_todo: "Belum Dikerjakan", kb_progress: "Sedang Berjalan", kb_done: "Selesai",
+          kb_add_ph: "Judul tugas baru…", kb_add: "Tambah",
+          prio_high: "Tinggi", prio_med: "Sedang", prio_low: "Rendah",
+          se_title: "Pengaturan", se_sub: "Profil workspace, notifikasi, dan tampilan.",
+          se_profile: "Profil", se_name: "Nama lengkap", se_email: "Alamat email",
+          se_email_hint: "Dipakai untuk masuk dan kuitansi tagihan.", se_company: "Perusahaan",
+          se_role: "Peran", se_language: "Bahasa antarmuka", se_apply: "Terapkan perubahan",
+          se_notif: "Notifikasi",
+          se_n1: "Pembaruan pesanan", se_n1d: "Email saat pesanan dibuat atau dipenuhi",
+          se_n2: "Laporan mingguan", se_n2d: "Ringkasan pendapatan dan lalu lintas setiap Senin",
+          se_n3: "Berita produk", se_n3d: "Fitur baru dan pembaruan template",
+          se_n4: "Peringatan keamanan", se_n4d: "Percobaan masuk dari perangkat dan lokasi baru",
+          se_appearance: "Tampilan", se_theme: "Tema", se_theme_d: "Mengikuti perangkat Anda secara default",
+          theme_light: "Terang", theme_dark: "Gelap",
+          se_compact: "Tabel ringkas", se_compact_d: "Kurangi jarak baris pada tabel data",
+          modal_title: "Tambah pelanggan", modal_sub: "Pelanggan baru langsung muncul di tabel (hanya sesi ini).",
+          cancel: "Batal",
+          showing: "Menampilkan {a}–{b} dari {n} pelanggan",
+          orders_count: "{n} pesanan",
+          no_results: "Tidak ada hasil yang cocok dengan filter Anda.",
+          rev_total: "Total {total} · {delta} vs periode sebelumnya",
+          toast_export: "Data pendapatan diunduh sebagai CSV.",
+          toast_customer: "Pelanggan ditambahkan ke tabel.",
+          toast_profile: "Profil diperbarui untuk sesi ini.",
+          toast_task: "Tugas ditambahkan.",
+          act_1: "Kesepakatan enterprise baru ditutup dengan Halcyon Group", act_1t: "25 menit lalu",
+          act_2: "Priya Nair naik dari Starter ke Growth", act_2t: "1 jam lalu",
+          act_3: "Laporan mingguan diekspor oleh Sarah Kim", act_3t: "2 jam lalu",
+          act_4: "Pengembalian dana diterbitkan untuk pesanan #ORD-9017", act_4t: "4 jam lalu",
+          act_5: "Kunci API baru dibuat untuk aplikasi mobile", act_5t: "Kemarin",
+          sessions_unit: "sesi",
+          kpi_aov: "Nilai Pesanan Rata-rata", live_feed: "Umpan langsung",
+          pal_ph: "Ketik perintah atau cari…", pal_view: "Halaman", pal_customer: "Pelanggan", pal_order: "Pesanan",
+          pal_empty: "Tidak ada hasil yang cocok.",
+          auth_title: "Masuk khusus owner",
+          auth_sub: "Dashboard ini berisi data pendapatan dan bisnis. Hanya akun Google yang disetujui yang bisa masuk.",
+          auth_lock: "Akses dibatasi ke daftar yang diizinkan (allowlist) — secara default hanya akun owner / admin. Akun karyawan akan ditolak, jadi angka pendapatan tidak bisa diutak-atik.",
+          auth_google: "Lanjutkan dengan Google",
+          auth_not_configured: "Login Google belum terhubung. Pembeli menghubungkan akun Google-nya sendiri dengan menempel OAuth Client ID ke",
+          auth_not_configured2: "di kode halaman — sebelum itu, pakai akun demo di bawah untuk melihat cara kerja allowlist.",
+          auth_demo_divider: "Pratinjau demo",
+          auth_demo_text: "Coba gerbangnya seperti login Google asli — satu akun ada di allowlist, satu lagi tidak:",
+          auth_staff_name: "Anggota Staf",
+          auth_allowed_tag: "Diizinkan", auth_blocked_tag: "Ditolak",
+          auth_custom_ph: "Atau ketik email apa pun untuk mencoba…", auth_try: "Coba",
+          auth_denied_title: "Akses ditolak",
+          auth_denied_text: "Akun Google ini tidak ada di allowlist dashboard ini. Hanya owner / admin yang bisa masuk. Kalau ini memang Anda, minta owner menambahkan email Anda di Pengaturan → Kontrol akses.",
+          auth_try_other: "Coba akun lain",
+          auth_signout: "Keluar",
+          auth_welcome: "Selamat datang kembali, {name} — ini yang terjadi di bisnis Anda hari ini.",
+          toast_signed_in: "Masuk sebagai {email}.",
+          toast_signed_out: "Sudah keluar. Dashboard terkunci lagi.",
+          toast_google_not_configured: "Login Google belum terhubung — pakai akun demo di bawah, atau tambahkan OAuth Client ID Anda di AUTH_CONFIG.",
+          toast_access_added: "{email} ditambahkan ke allowlist.",
+          toast_access_removed: "{email} dihapus dari allowlist.",
+          toast_access_dup: "Email itu sudah ada di allowlist.",
+          toast_access_invalid: "Masukkan alamat email yang valid.",
+          toast_config_copied: "Cuplikan config tersalin — tempel ke AUTH_CONFIG di kode halaman.",
+          se_access: "Kontrol akses — siapa yang boleh masuk",
+          se_access_d: "Login hanya lewat Google dan dibatasi ke email di bawah ini. Akun lain — termasuk akun Google karyawan — ditolak di pintu masuk dan tidak pernah melihat data pendapatan. Perubahan di sini berlaku untuk sesi ini; agar permanen, salin daftar terbarunya ke AUTH_CONFIG di kode halaman.",
+          se_access_ph: "Tambah email yang diizinkan…", se_access_add: "Izinkan", se_access_remove: "Hapus",
+          se_access_you: "Ini akun yang sedang Anda pakai untuk masuk",
+          se_access_owner: "Owner / admin",
+          se_google: "Login Google (OAuth)",
+          se_google_off: "Belum terhubung — pembeli menempel Google OAuth Client ID miliknya ke AUTH_CONFIG untuk mengaktifkan login asli.",
+          se_google_on: "Terhubung — akun Google asli bisa masuk dan dicek terhadap allowlist.",
+          se_google_badge_off: "Perlu diatur", se_google_badge_on: "Terhubung",
+          se_copy_config: "Salin cuplikan config"
+        }
+      };
+
+      /* ================= DATA (single source) ================= */
+      var REVENUE = {
+        "7d": {
+          labels: { en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], id: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] },
+          current: [12400, 15800, 14200, 18900, 21300, 19700, 17400],
+          previous: [10900, 13200, 12800, 16400, 18200, 17100, 15300]
+        },
+        "30d": {
+          labels: { en: ["Week 1", "Week 2", "Week 3", "Week 4"], id: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"] },
+          current: [68400, 74200, 71800, 83600],
+          previous: [61200, 66900, 65400, 72800]
+        },
+        "12m": {
+          labels: { en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], id: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"] },
+          current: [42100, 48500, 44900, 61300, 55800, 67200, 72400, 69100, 78300, 74600, 82900, 88400],
+          previous: [38400, 41200, 39800, 52100, 48900, 57600, 61300, 59800, 66400, 63900, 70200, 74500]
+        }
+      };
+      var CHANNELS = [
+        { key: "ch_online", pct: 46, color: "#e8490f" },
+        { key: "ch_retail", pct: 27, color: "#2e6b4f" },
+        { key: "ch_partners", pct: 17, color: "#d97706" },
+        { key: "ch_other", pct: 10, color: "#aeb8b0" }
+      ];
+      var SESSIONS = {
+        labels: { en: ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan"], id: ["Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des", "Jan"] },
+        values: [48200, 52900, 50400, 58700, 61300, 59800, 67400, 72100]
+      };
+      var SOURCES = [
+        { key: "src_organic", pct: 42 },
+        { key: "src_direct", pct: 24 },
+        { key: "src_social", pct: 16 },
+        { key: "src_referral", pct: 11 },
+        { key: "src_email", pct: 7 }
+      ];
+      var TOP_PAGES = [
+        { page: "/pricing", views: 48210, unique: 31480, bounce: "31.4%" },
+        { page: "/features/analytics", views: 36942, unique: 25117, bounce: "36.9%" },
+        { page: "/", views: 34108, unique: 27654, bounce: "42.1%" },
+        { page: "/blog/getting-started", views: 21976, unique: 18302, bounce: "48.6%" },
+        { page: "/templates", views: 18453, unique: 12988, bounce: "29.8%" }
+      ];
+      var AVATAR_COLORS = ["#e8490f", "#2563eb", "#d97706", "#b91c1c", "#2e6b4f", "#0e7490", "#be185d", "#4d7c0f"];
+      var CUSTOMERS = [
+        { name: "Amelia Chen", company: "Northwind Labs", email: "amelia@northwindlabs.com", status: "active", plan: "Enterprise", spent: 48200, joined: "2025-03-14" },
+        { name: "Liam Carter", company: "Carter & Co.", email: "liam@carterco.io", status: "active", plan: "Growth", spent: 12750, joined: "2025-06-02" },
+        { name: "Sofia Rossi", company: "Studio Rossi", email: "sofia@studiorossi.it", status: "trial", plan: "Starter", spent: 0, joined: "2026-11-28" },
+        { name: "Kenji Tanaka", company: "Tanaka Systems", email: "kenji@tanaka-sys.jp", status: "active", plan: "Enterprise", spent: 61900, joined: "2024-11-19" },
+        { name: "Priya Nair", company: "Nair Ventures", email: "priya@nairventures.com", status: "active", plan: "Growth", spent: 18930, joined: "2025-08-23" },
+        { name: "Jonas Weber", company: "Weber Digital", email: "jonas@weberdigital.de", status: "churned", plan: "Starter", spent: 1140, joined: "2025-01-30" },
+        { name: "Maria Garcia", company: "Garcia Retail Group", email: "maria@garciaretail.es", status: "active", plan: "Growth", spent: 22480, joined: "2025-05-11" },
+        { name: "Noah Smith", company: "Smith Logistics", email: "noah@smithlogistics.com", status: "trial", plan: "Growth", spent: 0, joined: "2026-12-01" },
+        { name: "Aisha Bello", company: "Bello Health", email: "aisha@bellohealth.ng", status: "active", plan: "Enterprise", spent: 54310, joined: "2025-02-08" },
+        { name: "Lucas Meyer", company: "Meyer Media", email: "lucas@meyermedia.nl", status: "active", plan: "Starter", spent: 2980, joined: "2026-09-17" },
+        { name: "Hana Kim", company: "Kim Robotics", email: "hana@kimrobotics.kr", status: "active", plan: "Enterprise", spent: 71600, joined: "2024-09-05" },
+        { name: "Diego Fuentes", company: "Fuentes Foods", email: "diego@fuentesfoods.mx", status: "churned", plan: "Growth", spent: 8420, joined: "2025-04-26" }
+      ];
+      var ORDERS = [
+        { id: "ORD-9042", customer: "Amelia Chen", product: "Enterprise Plan (Annual)", amount: 11880, status: "completed", date: "2026-12-04" },
+        { id: "ORD-9041", customer: "Kenji Tanaka", product: "Team Seats × 25", amount: 6250, status: "processing", date: "2026-12-04" },
+        { id: "ORD-9040", customer: "Maria Garcia", product: "Growth Plan (Annual)", amount: 2388, status: "completed", date: "2026-12-03" },
+        { id: "ORD-9039", customer: "Aisha Bello", product: "Add-on: Advanced Analytics", amount: 948, status: "shipped", date: "2026-12-03" },
+        { id: "ORD-9038", customer: "Liam Carter", product: "Growth Plan (Monthly)", amount: 199, status: "completed", date: "2026-12-02" },
+        { id: "ORD-9037", customer: "Hana Kim", product: "Enterprise Plan (Annual)", amount: 11880, status: "processing", date: "2026-12-02" },
+        { id: "ORD-9036", customer: "Priya Nair", product: "Team Seats × 10", amount: 2500, status: "completed", date: "2026-12-01" },
+        { id: "ORD-9035", customer: "Lucas Meyer", product: "Starter Plan (Annual)", amount: 348, status: "cancelled", date: "2026-12-01" },
+        { id: "ORD-9034", customer: "Noah Smith", product: "Growth Plan (Trial)", amount: 0, status: "processing", date: "2026-11-30" },
+        { id: "ORD-9033", customer: "Sofia Rossi", product: "Starter Plan (Monthly)", amount: 29, status: "completed", date: "2026-11-30" },
+        { id: "ORD-9032", customer: "Diego Fuentes", product: "Add-on: Extra Storage", amount: 240, status: "cancelled", date: "2026-11-29" },
+        { id: "ORD-9031", customer: "Jonas Weber", product: "Starter Plan (Annual)", amount: 348, status: "shipped", date: "2026-11-29" }
+      ];
+      var ACTIVITY_KEYS = ["act_1", "act_2", "act_3", "act_4", "act_5"];
+      var ACTIVITY_WHO = ["HG", "PN", "SK", "AR", "TM"];
+      var ACTIVITY_COLORS = ["#e8490f", "#2563eb", "#d97706", "#b91c1c", "#2e6b4f"];
+      var KANBAN = [
+        { id: "todo", key: "kb_todo", dot: "#94a3b8", cards: [
+          { title: { en: "Design new onboarding flow", id: "Desain alur onboarding baru" }, desc: { en: "Five-step setup wizard for new workspaces", id: "Wizard penyiapan lima langkah untuk workspace baru" }, prio: "high", who: "SR", color: "#2563eb", due: "Dec 12" },
+          { title: { en: "Write API rate-limit docs", id: "Tulis dokumentasi batas API" }, desc: { en: "Document limits per plan tier", id: "Dokumentasikan batas per tingkat paket" }, prio: "low", who: "KT", color: "#0e7490", due: "Dec 18" },
+          { title: { en: "Audit accessibility of tables", id: "Audit aksesibilitas tabel" }, desc: { en: "Keyboard navigation and screen-reader labels", id: "Navigasi keyboard dan label pembaca layar" }, prio: "med", who: "PN", color: "#d97706", due: "Dec 15" }
+        ]},
+        { id: "progress", key: "kb_progress", dot: "#d97706", cards: [
+          { title: { en: "Billing page redesign", id: "Desain ulang halaman tagihan" }, desc: { en: "Invoices, payment methods and usage summary", id: "Faktur, metode pembayaran, dan ringkasan pemakaian" }, prio: "high", who: "AC", color: "#e8490f", due: "Dec 9", progress: 65 },
+          { title: { en: "Mobile navigation polish", id: "Penyempurnaan navigasi mobile" }, desc: { en: "Drawer behaviour and touch targets", id: "Perilaku drawer dan target sentuh" }, prio: "med", who: "LM", color: "#be185d", due: "Dec 11", progress: 40 }
+        ]},
+        { id: "done", key: "kb_done", dot: "#2e6b4f", cards: [
+          { title: { en: "Dark mode support", id: "Dukungan mode gelap" }, desc: { en: "Full palette for every page and chart", id: "Palet lengkap untuk semua halaman dan grafik" }, prio: "med", who: "HK", color: "#4d7c0f", due: "Dec 2" },
+          { title: { en: "CSV export for reports", id: "Ekspor CSV untuk laporan" }, desc: { en: "Download any table as a spreadsheet file", id: "Unduh tabel apa pun sebagai file spreadsheet" }, prio: "low", who: "AR", color: "#e8490f", due: "Nov 28" }
+        ]}
+      ];
+
+      /* ================= STATE ================= */
+      var lang = (navigator.language || "en").toLowerCase().indexOf("id") === 0 ? "id" : "en";
+      var range = "12m";
+      var custPage = 1, PAGE_SIZE = 6;
+      var orderFilter = "all";
+      var compact = false;
+
+      /* ================= AUTH CONFIG — BUYER SETUP =================
+         Google sign-in is intentionally NOT connected yet. The buyer
+         connects their own Google account like this:
+           1. Go to console.cloud.google.com → APIs & Services →
+              Credentials → "Create credentials" → OAuth client ID →
+              Web application.
+           2. Under "Authorized JavaScript origins", add the domain
+              where this dashboard is hosted (e.g. https://dashboard.example.com).
+           3. Paste the Client ID into googleClientId below.
+           4. List every Google account allowed to enter in allowedEmails.
+              Anyone not on this list — including staff accounts — is
+              denied at the sign-in screen and never sees the dashboard.
+         Until a Client ID is pasted in, the sign-in screen runs in demo
+         mode so the allowlist behaviour can be previewed.
+         NOTE: this is a front-end gate for a static template. For
+         production, verify the Google ID token on a server as well. */
+      var AUTH_CONFIG = {
+        googleClientId: "",
+        allowedEmails: ["owner@yourcompany.com"]
+      };
+      var currentUser = null; /* in-memory only — refreshing the page locks the dashboard again */
+      var VIEWS = ["overview", "analytics", "customers", "orders", "projects", "settings"];
+      var currentView = "overview";
+
+      function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+      function locale() { return lang === "id" ? "id-ID" : "en-US"; }
+      function fmtMoney(n) {
+        return new Intl.NumberFormat(locale(), { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+      }
+      function fmtNum(n) { return new Intl.NumberFormat(locale()).format(n); }
+      function fmtDate(iso) {
+        var d = new Date(iso + "T00:00:00");
+        return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" }).format(d);
+      }
+      function initials(name) {
+        return name.split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+      }
+      function colorFor(name) {
+        var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+        return AVATAR_COLORS[h % AVATAR_COLORS.length];
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function sum(arr) { return arr.reduce(function (a, b) { return a + b; }, 0); }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      /* ================= CHART HELPERS ================= */
+      function niceCeil(v) {
+        var pow = Math.pow(10, Math.floor(Math.log10(v)));
+        var n = v / pow;
+        var nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+        return nice * pow;
+      }
+      function axisLabel(v) {
+        if (v >= 1000) return "$" + (v / 1000) + "k";
+        return "$" + v;
+      }
+      function buildLineChart(svg, labels, current, previous, opts) {
+        opts = opts || {};
+        var cLine = opts.line || "var(--primary)", cPrev = opts.prev || "#94a3b8",
+            cGrid = opts.grid || "var(--chart-grid)", cLabel = opts.label || "var(--text-3)",
+            cDot = opts.dotFill || "var(--surface)";
+        var W = 720, H = 300, padL = 52, padR = 14, padT = 14, padB = 32;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var max = niceCeil(Math.max.apply(null, current.concat(previous)) * 1.05);
+        var ticks = 4, i, x, y;
+        function X(i) { return padL + (labels.length === 1 ? plotW / 2 : (i / (labels.length - 1)) * plotW); }
+        function Y(v) { return padT + plotH - (v / max) * plotH; }
+        var s = "";
+        for (i = 0; i <= ticks; i++) {
+          var tv = (max / ticks) * i, ty = Y(tv);
+          s += '<line x1="' + padL + '" y1="' + ty + '" x2="' + (W - padR) + '" y2="' + ty + '" stroke="' + cGrid + '" stroke-width="1"/>';
+          s += '<text x="' + (padL - 8) + '" y="' + (ty + 4) + '" text-anchor="end" font-size="11" fill="' + cLabel + '" font-family="JetBrains Mono, monospace">' + axisLabel(tv) + "</text>";
+        }
+        var step = Math.max(1, Math.ceil(labels.length / 8));
+        for (i = 0; i < labels.length; i += step) {
+          s += '<text x="' + X(i) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11.5" fill="' + cLabel + '">' + esc(labels[i]) + "</text>";
+        }
+        function pathFor(data) {
+          return data.map(function (v, j) { return (j === 0 ? "M" : "L") + X(j).toFixed(1) + "," + Y(v).toFixed(1); }).join(" ");
+        }
+        var area = pathFor(current) + " L" + X(current.length - 1).toFixed(1) + "," + Y(0) + " L" + X(0).toFixed(1) + "," + Y(0) + " Z";
+        s += '<path d="' + area + '" fill="' + cLine + '" opacity="0.14"/>';
+        s += '<path d="' + pathFor(previous) + '" fill="none" stroke="' + cPrev + '" stroke-width="2" stroke-dasharray="5 4"/>';
+        s += '<path d="' + pathFor(current) + '" fill="none" stroke="' + cLine + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        current.forEach(function (v, j) {
+          s += '<circle cx="' + X(j) + '" cy="' + Y(v) + '" r="3.5" fill="' + cDot + '" stroke="' + cLine + '" stroke-width="2"><title>' + esc(labels[j]) + ": " + fmtMoney(v) + "</title></circle>";
+        });
+        svg.innerHTML = s;
+      }
+      function buildSparkline(svg, data) {
+        if (!svg || !data.length) return;
+        var W = 120, H = 34, min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+        var span = (max - min) || 1;
+        var pts = data.map(function (v, i) {
+          var x = data.length === 1 ? W / 2 : (i / (data.length - 1)) * (W - 4) + 2;
+          var y = H - 3 - ((v - min) / span) * (H - 8);
+          return x.toFixed(1) + "," + y.toFixed(1);
+        });
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.innerHTML = '<polygon points="2,' + (H - 1) + " " + pts.join(" ") + " " + (W - 2) + "," + (H - 1) + '" fill="currentColor" opacity="0.13"/>' +
+          '<polyline points="' + pts.join(" ") + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      }
+      function buildBarChart(svg, labels, values) {
+        var W = 720, H = 300, padL = 52, padR = 14, padT = 22, padB = 32;
+        var plotW = W - padL - padR, plotH = H - padT - padB;
+        var max = niceCeil(Math.max.apply(null, values) * 1.05);
+        var ticks = 4, i;
+        function Y(v) { return padT + plotH - (v / max) * plotH; }
+        var s = "";
+        for (i = 0; i <= ticks; i++) {
+          var tv = (max / ticks) * i, ty = Y(tv);
+          s += '<line x1="' + padL + '" y1="' + ty + '" x2="' + (W - padR) + '" y2="' + ty + '" stroke="var(--chart-grid)" stroke-width="1"/>';
+          s += '<text x="' + (padL - 8) + '" y="' + (ty + 4) + '" text-anchor="end" font-size="11" fill="var(--text-3)" font-family="JetBrains Mono, monospace">' + (tv / 1000) + "k</text>";
+        }
+        var slot = plotW / values.length, bw = Math.min(52, slot * 0.55);
+        values.forEach(function (v, j) {
+          var cx = padL + slot * j + slot / 2;
+          s += '<rect x="' + (cx - bw / 2) + '" y="' + Y(v) + '" width="' + bw + '" height="' + (Y(0) - Y(v)) + '" rx="5" fill="var(--primary)"><title>' + esc(labels[j]) + ": " + fmtNum(v) + " " + t("sessions_unit") + "</title></rect>";
+          s += '<text x="' + cx + '" y="' + (Y(v) - 7) + '" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-2)" font-family="JetBrains Mono, monospace">' + (v / 1000).toFixed(1) + "k</text>";
+          s += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11.5" fill="var(--text-3)">' + esc(labels[j]) + "</text>";
+        });
+        svg.innerHTML = s;
+      }
+      function buildDonut() {
+        var svg = document.getElementById("donutChart");
+        var cx = 74, cy = 74, r = 56, sw = 17, C = 2 * Math.PI * r, off = 0, s = "";
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--surface-3)" stroke-width="' + sw + '"/>';
+        CHANNELS.forEach(function (ch) {
+          var len = (ch.pct / 100) * C;
+          s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + ch.color + '" stroke-width="' + sw + '" stroke-dasharray="' + Math.max(0, len - 3) + " " + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 ' + cx + " " + cy + ')"><title>' + esc(t(ch.key)) + ": " + ch.pct + "%</title></circle>";
+          off += len;
+        });
+        s += '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-size="19" font-weight="800" fill="var(--text)">100%</text>';
+        s += '<text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" font-size="10.5" fill="var(--text-3)">' + esc(t("kpi_revenue")) + "</text>";
+        svg.innerHTML = s;
+        document.getElementById("donutLegend").innerHTML = CHANNELS.map(function (ch) {
+          return '<div class="donut-row"><i style="background:' + ch.color + '"></i><span>' + esc(t(ch.key)) + "</span><b>" + ch.pct + "%</b></div>";
+        }).join("");
+      }
+
+      /* ================= RENDER: OVERVIEW ================= */
+      function renderRevenue() {
+        var d = REVENUE[range];
+        var labels = d.labels[lang] || d.labels.en;
+        buildLineChart(document.getElementById("revenueChart"), labels, d.current, d.previous, {
+          line: "#ff6a33", prev: "#7d8f83", grid: "rgba(255,255,255,.13)", label: "#8fa398", dotFill: "#101613"
+        });
+        var total = sum(d.current), prevTotal = sum(d.previous);
+        var delta = ((total - prevTotal) / prevTotal) * 100;
+        var deltaHtml = (delta >= 0 ? "▲ " : "▼ ") + Math.abs(delta).toFixed(1) + "% <span>" + esc(t("vs_prev")) + "</span>";
+        document.getElementById("heroRevenue").textContent = fmtMoney(total);
+        var hd = document.getElementById("heroDelta");
+        hd.className = "kpi-delta " + (delta >= 0 ? "up" : "down");
+        hd.innerHTML = deltaHtml;
+        document.getElementById("aovValue").textContent = fmtMoney(Math.round(total / 8294));
+        var ad = document.getElementById("aovDelta");
+        ad.className = "kpi-delta " + (delta >= 0 ? "up" : "down");
+        ad.innerHTML = deltaHtml;
+        buildSparkline(document.getElementById("sparkAov"), d.current);
+      }
+      function statusBadge(status) {
+        var map = {
+          active: "badge-green", trial: "badge-blue", churned: "badge-red",
+          completed: "badge-green", processing: "badge-amber", shipped: "badge-blue", cancelled: "badge-red",
+          paid: "badge-green", pending: "badge-amber"
+        };
+        return '<span class="badge ' + (map[status] || "badge-gray") + '">' + esc(t("st_" + status)) + "</span>";
+      }
+      function renderRecentOrders() {
+        document.getElementById("recentOrdersBody").innerHTML = ORDERS.slice(0, 5).map(function (o) {
+          return "<tr>" +
+            '<td class="cell-main mono" data-label="' + esc(t("th_order")) + '">#' + esc(o.id) + "</td>" +
+            '<td data-label="' + esc(t("th_customer")) + '">' + esc(o.customer) + "</td>" +
+            '<td class="mono" data-label="' + esc(t("th_amount")) + '">' + fmtMoney(o.amount) + "</td>" +
+            '<td data-label="' + esc(t("th_status")) + '">' + statusBadge(o.status) + "</td></tr>";
+        }).join("");
+      }
+      function renderActivity() {
+        document.getElementById("activityList").innerHTML = ACTIVITY_KEYS.map(function (k, i) {
+          return '<div class="activity-item"><div class="avatar" style="background:' + ACTIVITY_COLORS[i] + ';width:32px;height:32px;font-size:11px">' +
+            ACTIVITY_WHO[i] +
+            "</div><div><p>" + esc(t(k)) + "</p><time>" + esc(t(k + "t")) + "</time></div></div>";
+        }).join("");
+      }
+
+      /* ================= RENDER: ANALYTICS ================= */
+      function renderAnalytics() {
+        var labels = SESSIONS.labels[lang] || SESSIONS.labels.en;
+        buildBarChart(document.getElementById("barChart"), labels, SESSIONS.values);
+        document.getElementById("anSessionsTotal").textContent = fmtNum(sum(SESSIONS.values));
+        document.getElementById("sourceList").innerHTML = SOURCES.map(function (src) {
+          return '<div class="src-row"><div class="src-top"><b>' + esc(t(src.key)) + '</b><span>' + src.pct + '% · ' + fmtNum(Math.round(sum(SESSIONS.values) * src.pct / 100)) + '</span></div><div class="bar"><i style="width:' + src.pct + '%"></i></div></div>';
+        }).join("");
+        document.getElementById("topPagesBody").innerHTML = TOP_PAGES.map(function (p) {
+          return "<tr>" +
+            '<td class="cell-main mono" data-label="' + esc(t("th_page")) + '">' + esc(p.page) + "</td>" +
+            '<td class="mono" data-label="' + esc(t("th_views")) + '">' + fmtNum(p.views) + "</td>" +
+            '<td class="mono" data-label="' + esc(t("th_unique")) + '">' + fmtNum(p.unique) + "</td>" +
+            '<td class="mono" data-label="' + esc(t("th_bounce")) + '">' + p.bounce + "</td></tr>";
+        }).join("");
+      }
+
+      /* ================= RENDER: CUSTOMERS ================= */
+      function filteredCustomers() {
+        var q = document.getElementById("customerSearch").value.trim().toLowerCase();
+        var st = document.getElementById("customerStatusFilter").value;
+        var pl = document.getElementById("customerPlanFilter").value;
+        return CUSTOMERS.filter(function (c) {
+          if (st !== "all" && c.status !== st) return false;
+          if (pl !== "all" && c.plan !== pl) return false;
+          if (q && (c.name + " " + c.company + " " + c.email).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+      }
+      function renderCustomers() {
+        var list = filteredCustomers();
+        var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        if (custPage > pages) custPage = pages;
+        var start = (custPage - 1) * PAGE_SIZE;
+        var rows = list.slice(start, start + PAGE_SIZE);
+        var body = document.getElementById("customersBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="5">' + esc(t("no_results")) + "</td></tr>";
+        } else {
+          body.innerHTML = rows.map(function (c) {
+            return "<tr>" +
+              '<td class="cell-main" data-label="' + esc(t("th_customer")) + '"><div class="cell-person"><span class="avatar" style="background:' + colorFor(c.name) + '">' + esc(initials(c.name)) + "</span><span><b>" + esc(c.name) + '</b><span>' + esc(c.company) + " · " + esc(c.email) + "</span></span></div></td>" +
+              '<td data-label="' + esc(t("th_status")) + '">' + statusBadge(c.status) + "</td>" +
+              '<td data-label="' + esc(t("th_plan")) + '">' + esc(c.plan) + "</td>" +
+              '<td class="mono" data-label="' + esc(t("th_spent")) + '">' + fmtMoney(c.spent) + "</td>" +
+              '<td data-label="' + esc(t("th_joined")) + '">' + fmtDate(c.joined) + "</td></tr>";
+          }).join("");
+        }
+        document.getElementById("customersCount").textContent = list.length
+          ? t("showing").replace("{a}", start + 1).replace("{b}", Math.min(start + PAGE_SIZE, list.length)).replace("{n}", list.length)
+          : t("no_results");
+        var pg = "";
+        for (var i = 1; i <= pages; i++) pg += '<button data-page="' + i + '"' + (i === custPage ? ' class="active"' : "") + ">" + i + "</button>";
+        document.getElementById("custPages").innerHTML = pg;
+        document.getElementById("custPrev").disabled = custPage <= 1;
+        document.getElementById("custNext").disabled = custPage >= pages;
+        document.querySelectorAll("#custPages button").forEach(function (b) {
+          b.addEventListener("click", function () { custPage = parseInt(b.getAttribute("data-page"), 10); renderCustomers(); });
+        });
+      }
+
+      /* ================= RENDER: ORDERS ================= */
+      function renderOrders() {
+        var list = ORDERS.filter(function (o) { return orderFilter === "all" || o.status === orderFilter; });
+        var body = document.getElementById("ordersBody");
+        if (!list.length) {
+          body.innerHTML = '<tr class="empty-row"><td colspan="6">' + esc(t("no_results")) + "</td></tr>";
+        } else {
+          body.innerHTML = list.map(function (o) {
+            return "<tr>" +
+              '<td class="cell-main mono" data-label="' + esc(t("th_order")) + '">#' + esc(o.id) + "</td>" +
+              '<td data-label="' + esc(t("th_customer")) + '">' + esc(o.customer) + "</td>" +
+              '<td data-label="' + esc(t("th_product")) + '">' + esc(o.product) + "</td>" +
+              '<td class="mono" data-label="' + esc(t("th_amount")) + '">' + fmtMoney(o.amount) + "</td>" +
+              '<td data-label="' + esc(t("th_status")) + '">' + statusBadge(o.status) + "</td>" +
+              '<td data-label="' + esc(t("th_date")) + '">' + fmtDate(o.date) + "</td></tr>";
+          }).join("");
+        }
+        document.getElementById("ordersCount").textContent = t("orders_count").replace("{n}", list.length);
+        document.getElementById("ordersBadge").textContent = ORDERS.filter(function (o) { return o.status === "processing"; }).length;
+      }
+
+      /* ================= RENDER: KANBAN ================= */
+      function renderKanban() {
+        var kb = document.getElementById("kanban");
+        kb.innerHTML = KANBAN.map(function (col) {
+          var cards = col.cards.map(function (card) {
+            var title = card.title[lang] || card.title.en;
+            var desc = card.desc[lang] || card.desc.en;
+            var prioCls = card.prio === "high" ? "prio-high" : card.prio === "med" ? "prio-med" : "prio-low";
+            var html = '<article class="kb-card"><h4>' + esc(title) + "</h4><p>" + esc(desc) + "</p>";
+            if (typeof card.progress === "number") {
+              html += '<div class="kb-progress"><div class="bar"><i style="width:' + card.progress + '%"></i></div><span>' + card.progress + "%</span></div>";
+            }
+            html += '<div class="kb-meta"><span class="prio ' + prioCls + '">' + esc(t("prio_" + card.prio)) + '</span>' +
+              '<span class="avatar" style="background:' + card.color + '">' + esc(card.who) + "</span><time>" + esc(card.due) + "</time></div></article>";
+            return html;
+          }).join("");
+          return '<div class="kb-col"><div class="kb-head"><span class="kb-dot" style="background:' + col.dot + '"></span><h3>' + esc(t(col.key)) +
+            '</h3><span class="kb-count">' + col.cards.length + '</span></div>' + cards +
+            '<div class="kb-add"><input type="text" data-kb-input="' + col.id + '" placeholder="' + esc(t("kb_add_ph")) + '" maxlength="70" aria-label="' + esc(t("kb_add_ph")) + '" /><button data-kb-add="' + col.id + '">' + esc(t("kb_add")) + "</button></div></div>";
+        }).join("");
+        kb.querySelectorAll("[data-kb-add]").forEach(function (btn) {
+          btn.addEventListener("click", function () { addTask(btn.getAttribute("data-kb-add")); });
+        });
+        kb.querySelectorAll("[data-kb-input]").forEach(function (inp) {
+          inp.addEventListener("keydown", function (e) { if (e.key === "Enter") addTask(inp.getAttribute("data-kb-input")); });
+        });
+      }
+      function addTask(colId) {
+        var inp = document.querySelector('[data-kb-input="' + colId + '"]');
+        var val = inp.value.trim();
+        if (!val) { inp.focus(); return; }
+        var col = KANBAN.filter(function (c) { return c.id === colId; })[0];
+        var title = {}; title[lang] = val; title[lang === "id" ? "en" : "id"] = val;
+        col.cards.push({ title: title, desc: { en: "", id: "" }, prio: "med", who: "AR", color: "#e8490f", due: "" });
+        renderKanban();
+        toast(t("toast_task"));
+      }
+
+      /* ================= LIVE TICKER ================= */
+      var tickerIdx = 0;
+      function updateTicker() {
+        var el = document.getElementById("tickerText");
+        if (!el) return;
+        var k = ACTIVITY_KEYS[tickerIdx % ACTIVITY_KEYS.length];
+        el.textContent = t(k) + " · " + t(k + "t");
+      }
+
+      /* ================= COMMAND PALETTE ================= */
+      var palSel = 0, palItems = [];
+      function paletteData() {
+        var items = [];
+        [["overview", "nav_overview"], ["analytics", "nav_analytics"], ["customers", "nav_customers"], ["orders", "nav_orders"], ["projects", "nav_projects"], ["settings", "nav_settings"]].forEach(function (v) {
+          items.push({ type: "view", view: v[0], label: t(v[1]), sub: t("pal_view") });
+        });
+        CUSTOMERS.forEach(function (c) {
+          items.push({ type: "customer", label: c.name, sub: c.company + " · " + c.email, q: c.name });
+        });
+        ORDERS.forEach(function (o) {
+          items.push({ type: "order", label: "#" + o.id + " — " + o.product, sub: o.customer + " · " + fmtMoney(o.amount), status: o.status });
+        });
+        return items;
+      }
+      function renderPalette() {
+        var q = document.getElementById("paletteInput").value.trim().toLowerCase();
+        var all = paletteData();
+        palItems = q ? all.filter(function (it) { return (it.label + " " + it.sub).toLowerCase().indexOf(q) !== -1; }) : all;
+        palItems = palItems.slice(0, 9);
+        if (palSel >= palItems.length) palSel = Math.max(0, palItems.length - 1);
+        var list = document.getElementById("paletteList");
+        if (!palItems.length) {
+          list.innerHTML = '<div class="palette-empty">' + esc(t("pal_empty")) + "</div>";
+          return;
+        }
+        list.innerHTML = palItems.map(function (it, i) {
+          var tag = it.type === "view" ? t("pal_view") : it.type === "customer" ? t("pal_customer") : t("pal_order");
+          return '<button class="palette-item' + (i === palSel ? " sel" : "") + '" data-pal="' + i + '" role="option"><span class="pi-main"><b>' + esc(it.label) + '</b><span class="pi-sub">' + esc(it.sub) + '</span></span><span class="pi-tag">' + esc(tag) + "</span></button>";
+        }).join("");
+        list.querySelectorAll("[data-pal]").forEach(function (b) {
+          b.addEventListener("click", function () { activatePalette(parseInt(b.getAttribute("data-pal"), 10)); });
+        });
+      }
+      function openPalette() {
+        var p = document.getElementById("palette");
+        p.hidden = false;
+        palSel = 0;
+        var inp = document.getElementById("paletteInput");
+        inp.value = "";
+        inp.placeholder = t("pal_ph");
+        renderPalette();
+        setTimeout(function () { inp.focus(); }, 10);
+      }
+      function closePalette() { document.getElementById("palette").hidden = true; }
+      function activatePalette(i) {
+        var it = palItems[i];
+        if (!it) return;
+        closePalette();
+        if (it.type === "view") {
+          switchView(it.view);
+        } else if (it.type === "customer") {
+          document.getElementById("customerSearch").value = it.q;
+          custPage = 1;
+          switchView("customers");
+          renderCustomers();
+        } else if (it.type === "order") {
+          orderFilter = it.status;
+          document.querySelectorAll("#orderChips .chip").forEach(function (c) {
+            c.classList.toggle("active", c.getAttribute("data-ofilter") === it.status);
+          });
+          switchView("orders");
+          renderOrders();
+        }
+      }
+
+      /* ================= LANGUAGE ================= */
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var k = el.getAttribute("data-i18n");
+          if (I18N[lang][k]) el.textContent = I18N[lang][k];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+          var k = el.getAttribute("data-i18n-ph");
+          if (I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]);
+        });
+        document.getElementById("langEn").classList.toggle("active", lang === "en");
+        document.getElementById("langId").classList.toggle("active", lang === "id");
+        document.getElementById("fLang").value = lang;
+        renderRevenue(); buildDonut(); renderRecentOrders(); renderActivity();
+        renderAnalytics(); renderCustomers(); renderOrders(); renderKanban();
+        updateTicker();
+        document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
+          b.title = t("nav_" + b.getAttribute("data-view"));
+        });
+        document.getElementById("authLangEn").classList.toggle("active", lang === "en");
+        document.getElementById("authLangId").classList.toggle("active", lang === "id");
+        var so = document.getElementById("signOutBtn");
+        so.title = t("auth_signout"); so.setAttribute("aria-label", t("auth_signout"));
+        renderAccessList();
+        syncUserUi();
+      }
+      function setLang(l) { lang = l; applyLang(); }
+
+      /* ================= THEME ================= */
+      function setTheme(th) {
+        document.documentElement.setAttribute("data-theme", th);
+        document.getElementById("themeIconSun").hidden = th === "dark";
+        document.getElementById("themeIconMoon").hidden = th !== "dark";
+        document.querySelectorAll("#themeSeg button").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-theme-val") === th);
+        });
+      }
+
+      /* ================= VIEW SWITCHING (hash routing, one canvas) =================
+         Every view has its own URL — #/overview, #/orders, … — on this single
+         page. Nav items are real links, so right-click (PC) or long-press
+         (phone) offers "Open in new tab", and a copied link lands directly
+         on that view. No extra pages are involved. */
+      function viewFromHash() {
+        var v = (location.hash || "").replace(/^#\/?/, "").split(/[?#]/)[0];
+        return VIEWS.indexOf(v) !== -1 ? v : "overview";
+      }
+      function switchView(view) {
+        if (VIEWS.indexOf(view) === -1) view = "overview";
+        currentView = view;
+        document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-view") === view);
+        });
+        document.querySelectorAll("[data-panel]").forEach(function (p) {
+          p.hidden = p.getAttribute("data-panel") !== view;
+        });
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("backdrop").classList.remove("show");
+        if (location.hash !== "#/" + view) location.hash = "#/" + view;
+        window.scrollTo({ top: 0 });
+      }
+
+      /* ================= AUTH: GOOGLE SIGN-IN + ALLOWLIST ================= */
+      function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+      function isAllowed(email) {
+        var e = normEmail(email);
+        if (!e) return false;
+        return AUTH_CONFIG.allowedEmails.some(function (a) { return normEmail(a) === e; });
+      }
+      function decodeJwtPayload(token) {
+        try {
+          var part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+          while (part.length % 4) part += "=";
+          return JSON.parse(decodeURIComponent(escape(window.atob(part))));
+        } catch (e) { return null; }
+      }
+      function handleGoogleCredential(response) {
+        var p = response && decodeJwtPayload(response.credential);
+        if (!p || !p.email) return;
+        attemptSignIn(p.email, p.name || p.email, p.picture || "");
+      }
+      function attemptSignIn(email, name, picture) {
+        email = normEmail(email);
+        if (!email) return;
+        if (isAllowed(email)) {
+          enterApp({ email: email, name: name || email, picture: picture || "" });
+        } else {
+          showDenied(email);
+        }
+      }
+      function showDenied(email) {
+        document.getElementById("deniedEmail").textContent = email;
+        document.getElementById("authMain").hidden = true;
+        document.getElementById("authDenied").hidden = false;
+        if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      }
+      function enterApp(user) {
+        currentUser = user;
+        document.getElementById("authDenied").hidden = true;
+        document.getElementById("authMain").hidden = false;
+        document.getElementById("authScreen").hidden = true;
+        document.getElementById("appRoot").hidden = false;
+        document.getElementById("fName").value = user.name;
+        document.getElementById("fEmail").value = user.email;
+        syncUserUi();
+        renderAccessList();
+        switchView(viewFromHash());
+        toast(t("toast_signed_in").replace("{email}", user.email));
+      }
+      function signOut() {
+        currentUser = null;
+        if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+        document.getElementById("appRoot").hidden = true;
+        document.getElementById("authScreen").hidden = false;
+        document.getElementById("authDenied").hidden = true;
+        document.getElementById("authMain").hidden = false;
+        toast(t("toast_signed_out"));
+      }
+      function syncUserUi() {
+        if (!currentUser) return;
+        var ini = initials(currentUser.name || currentUser.email);
+        var col = colorFor(currentUser.name || currentUser.email);
+        ["sideAvatar", "topAvatar"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) { el.textContent = ini; el.style.background = col; }
+        });
+        document.getElementById("sideUserName").textContent = currentUser.name;
+        document.getElementById("sideUserEmail").textContent = currentUser.email;
+        var sub = document.querySelector('[data-i18n="ov_sub"]');
+        if (sub) sub.textContent = t("auth_welcome").replace("{name}", currentUser.name.split(" ")[0]);
+      }
+      function configSnippet() {
+        var emails = AUTH_CONFIG.allowedEmails.map(function (e) { return '"' + e + '"'; }).join(", ");
+        return "var AUTH_CONFIG = {\n  googleClientId: \"" + (AUTH_CONFIG.googleClientId || "PASTE-YOUR-CLIENT-ID.apps.googleusercontent.com") + "\",\n  allowedEmails: [" + emails + "]\n};";
+      }
+      function renderAccessList() {
+        var wrap = document.getElementById("accessList");
+        if (!wrap) return;
+        wrap.innerHTML = AUTH_CONFIG.allowedEmails.map(function (email) {
+          var isYou = !!currentUser && normEmail(email) === currentUser.email;
+          var canRemove = AUTH_CONFIG.allowedEmails.length > 1 && !isYou;
+          var label = email.split("@")[0].replace(/[._-]+/g, " ");
+          return '<div class="access-row"><span class="avatar" style="background:' + colorFor(email) + '">' + esc(initials(label)) + '</span>' +
+            '<div class="who"><b>' + esc(email) + "</b><span>" + esc(isYou ? t("se_access_you") : t("se_access_owner")) + "</span></div>" +
+            '<button class="access-remove" type="button" data-remove-email="' + esc(email) + '"' + (canRemove ? "" : " disabled") + ">" + esc(t("se_access_remove")) + "</button></div>";
+        }).join("");
+        wrap.querySelectorAll("[data-remove-email]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var em = b.getAttribute("data-remove-email");
+            AUTH_CONFIG.allowedEmails = AUTH_CONFIG.allowedEmails.filter(function (a) { return normEmail(a) !== normEmail(em); });
+            renderAccessList();
+            toast(t("toast_access_removed").replace("{email}", em));
+          });
+        });
+        var configured = !!AUTH_CONFIG.googleClientId;
+        document.getElementById("googleStatusText").textContent = t(configured ? "se_google_on" : "se_google_off");
+        var badge = document.getElementById("googleStatusBadge");
+        badge.textContent = t(configured ? "se_google_badge_on" : "se_google_badge_off");
+        badge.className = "badge " + (configured ? "badge-green" : "badge-amber");
+        document.getElementById("configSnippet").textContent = configSnippet();
+      }
+      function initGoogleSignIn() {
+        if (!AUTH_CONFIG.googleClientId) return;
+        var tries = 0;
+        var timer = setInterval(function () {
+          tries++;
+          if (window.google && google.accounts && google.accounts.id) {
+            clearInterval(timer);
+            google.accounts.id.initialize({ client_id: AUTH_CONFIG.googleClientId, callback: handleGoogleCredential });
+            var wrap = document.getElementById("googleBtnWrap");
+            wrap.hidden = false;
+            google.accounts.id.renderButton(wrap, { theme: "outline", size: "large", width: Math.min(370, wrap.clientWidth || 370), text: "continue_with" });
+            document.getElementById("googleFallbackBtn").hidden = true;
+            document.getElementById("authSetupNote").hidden = true;
+            document.getElementById("authDemo").hidden = true;
+          } else if (tries > 40) {
+            clearInterval(timer);
+          }
+        }, 250);
+      }
+      function initAuth() {
+        renderAccessList();
+        initGoogleSignIn();
+        document.getElementById("googleFallbackBtn").addEventListener("click", function () { toast(t("toast_google_not_configured")); });
+        document.querySelectorAll("[data-demo-email]").forEach(function (b) {
+          b.addEventListener("click", function () { attemptSignIn(b.getAttribute("data-demo-email"), b.getAttribute("data-demo-name"), ""); });
+        });
+        var tryCustom = function () {
+          var v = document.getElementById("demoEmail").value;
+          if (v.trim()) attemptSignIn(v, v.split("@")[0], "");
+        };
+        document.getElementById("demoEmailBtn").addEventListener("click", tryCustom);
+        document.getElementById("demoEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") tryCustom(); });
+        document.getElementById("deniedBack").addEventListener("click", function () {
+          document.getElementById("authDenied").hidden = true;
+          document.getElementById("authMain").hidden = false;
+        });
+        document.getElementById("signOutBtn").addEventListener("click", signOut);
+        document.getElementById("signOutBtn2").addEventListener("click", signOut);
+        document.getElementById("authLangEn").addEventListener("click", function () { setLang("en"); });
+        document.getElementById("authLangId").addEventListener("click", function () { setLang("id"); });
+        var addAccess = function () {
+          var inp = document.getElementById("accessEmail");
+          var em = normEmail(inp.value);
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast(t("toast_access_invalid")); return; }
+          if (isAllowed(em)) { toast(t("toast_access_dup")); return; }
+          AUTH_CONFIG.allowedEmails.push(em);
+          inp.value = "";
+          renderAccessList();
+          toast(t("toast_access_added").replace("{email}", em));
+        };
+        document.getElementById("accessAddBtn").addEventListener("click", addAccess);
+        document.getElementById("accessEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addAccess(); } });
+        document.getElementById("copyConfigBtn").addEventListener("click", function () {
+          var txt = configSnippet();
+          function done() { toast(t("toast_config_copied")); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(done, done);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = txt; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            ta.remove(); done();
+          }
+        });
+      }
+
+      /* ================= INIT & EVENTS ================= */
+      function init() {
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setTheme(prefersDark ? "dark" : "light");
+        applyLang();
+        initAuth();
+        switchView(viewFromHash());
+        window.addEventListener("hashchange", function () { switchView(viewFromHash()); });
+
+        buildSparkline(document.getElementById("sparkUsers"), [18200, 19400, 20100, 21300, 22800, 23600, 24512]);
+        buildSparkline(document.getElementById("sparkOrders"), [6100, 6600, 6400, 7200, 7600, 7900, 8294]);
+        buildSparkline(document.getElementById("sparkConv"), [3.9, 3.7, 3.8, 3.6, 3.55, 3.5, 3.42]);
+        updateTicker();
+        if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+          setInterval(function () { tickerIdx++; updateTicker(); }, 4200);
+        }
+
+        document.querySelectorAll("#mainNav .nav-item").forEach(function (b) {
+          b.addEventListener("click", function () { switchView(b.getAttribute("data-view")); });
+        });
+        document.querySelectorAll("[data-goto]").forEach(function (b) {
+          b.addEventListener("click", function () { switchView(b.getAttribute("data-goto")); });
+        });
+        document.getElementById("collapseBtn").addEventListener("click", function () {
+          var collapsed = document.querySelector(".app").classList.toggle("sb-collapsed");
+          this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+        });
+        document.getElementById("menuBtn").addEventListener("click", function () {
+          document.getElementById("sidebar").classList.add("open");
+          document.getElementById("backdrop").classList.add("show");
+        });
+        document.getElementById("backdrop").addEventListener("click", function () { switchView(document.querySelector("#mainNav .nav-item.active").getAttribute("data-view")); });
+
+        document.getElementById("langEn").addEventListener("click", function () { setLang("en"); });
+        document.getElementById("langId").addEventListener("click", function () { setLang("id"); });
+        document.getElementById("fLang").addEventListener("change", function () { setLang(this.value); });
+
+        document.getElementById("themeBtn").addEventListener("click", function () {
+          setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+        document.querySelectorAll("#themeSeg button").forEach(function (b) {
+          b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme-val")); });
+        });
+
+        var bell = document.getElementById("bellBtn"), panel = document.getElementById("notifPanel");
+        bell.addEventListener("click", function (e) {
+          e.stopPropagation();
+          panel.hidden = !panel.hidden;
+          if (!panel.hidden) document.getElementById("bellDot").style.display = "none";
+        });
+        document.addEventListener("click", function (e) {
+          if (!panel.hidden && !panel.contains(e.target)) panel.hidden = true;
+        });
+        document.getElementById("avatarBtn").addEventListener("click", function () { switchView("settings"); });
+
+        document.querySelectorAll("#rangeSeg button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.querySelectorAll("#rangeSeg button").forEach(function (x) { x.classList.remove("active"); });
+            b.classList.add("active");
+            range = b.getAttribute("data-range");
+            renderRevenue();
+          });
+        });
+
+        document.getElementById("exportBtn").addEventListener("click", function () {
+          var d = REVENUE[range];
+          var labels = d.labels.en;
+          var rows = [["Period", "Revenue (USD)", "Previous period (USD)"]];
+          labels.forEach(function (l, i) { rows.push([l, d.current[i], d.previous[i]]); });
+          var csv = rows.map(function (r) { return r.join(","); }).join("\n");
+          var blob = new Blob([csv], { type: "text/csv" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "revenue-" + range + ".csv";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+          toast(t("toast_export"));
+        });
+
+        document.getElementById("globalSearch").addEventListener("click", openPalette);
+        document.addEventListener("keydown", function (e) {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+        });
+        var palBackdrop = document.getElementById("palette");
+        document.getElementById("paletteInput").addEventListener("input", function () { palSel = 0; renderPalette(); });
+        document.getElementById("paletteInput").addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown") { e.preventDefault(); palSel = Math.min(palSel + 1, palItems.length - 1); renderPalette(); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); palSel = Math.max(palSel - 1, 0); renderPalette(); }
+          else if (e.key === "Enter") { e.preventDefault(); activatePalette(palSel); }
+          else if (e.key === "Escape") { closePalette(); }
+        });
+        palBackdrop.addEventListener("click", function (e) { if (e.target === palBackdrop) closePalette(); });
+
+        ["customerSearch"].forEach(function (id) {
+          document.getElementById(id).addEventListener("input", function () { custPage = 1; renderCustomers(); });
+        });
+        document.getElementById("customerStatusFilter").addEventListener("change", function () { custPage = 1; renderCustomers(); });
+        document.getElementById("customerPlanFilter").addEventListener("change", function () { custPage = 1; renderCustomers(); });
+        document.getElementById("custPrev").addEventListener("click", function () { if (custPage > 1) { custPage--; renderCustomers(); } });
+        document.getElementById("custNext").addEventListener("click", function () { custPage++; renderCustomers(); });
+
+        document.querySelectorAll("#orderChips .chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            document.querySelectorAll("#orderChips .chip").forEach(function (c) { c.classList.remove("active"); });
+            chip.classList.add("active");
+            orderFilter = chip.getAttribute("data-ofilter");
+            renderOrders();
+          });
+        });
+
+        var modal = document.getElementById("customerModal");
+        document.getElementById("addCustomerBtn").addEventListener("click", function () {
+          modal.classList.add("open");
+          document.getElementById("mName").focus();
+        });
+        document.getElementById("modalCancel").addEventListener("click", function () { modal.classList.remove("open"); });
+        modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("open"); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") modal.classList.remove("open"); });
+        document.getElementById("customerForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          CUSTOMERS.unshift({
+            name: document.getElementById("mName").value.trim(),
+            company: document.getElementById("mCompany").value.trim(),
+            email: document.getElementById("mEmail").value.trim(),
+            status: "trial",
+            plan: document.getElementById("mPlan").value,
+            spent: 0,
+            joined: new Date().toISOString().slice(0, 10)
+          });
+          this.reset();
+          modal.classList.remove("open");
+          document.getElementById("customerSearch").value = "";
+          document.getElementById("customerStatusFilter").value = "all";
+          document.getElementById("customerPlanFilter").value = "all";
+          custPage = 1;
+          renderCustomers();
+          toast(t("toast_customer"));
+        });
+
+        document.querySelectorAll(".switch[data-setting]").forEach(function (sw) {
+          sw.addEventListener("click", function () {
+            sw.setAttribute("aria-pressed", sw.getAttribute("aria-pressed") === "true" ? "false" : "true");
+          });
+        });
+        document.getElementById("compactSwitch").addEventListener("click", function () {
+          compact = !compact;
+          this.setAttribute("aria-pressed", compact ? "true" : "false");
+          document.querySelectorAll("tbody td").forEach(function (td) { td.style.paddingTop = compact ? "7px" : ""; td.style.paddingBottom = compact ? "7px" : ""; });
+        });
+        document.getElementById("applyProfileBtn").addEventListener("click", function () { toast(t("toast_profile")); });
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+    </script>
+  </body>
+</html>
